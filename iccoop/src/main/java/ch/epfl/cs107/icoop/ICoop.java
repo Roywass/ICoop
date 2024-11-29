@@ -1,0 +1,106 @@
+package ch.epfl.cs107.icoop;
+
+
+import ch.epfl.cs107.icoop.actor.*;
+import ch.epfl.cs107.icoop.area.ICoopArea;
+import ch.epfl.cs107.icoop.area.maps.OrbWay;
+import ch.epfl.cs107.icoop.area.maps.Spawn;
+import ch.epfl.cs107.play.areagame.AreaGame;
+import ch.epfl.cs107.play.io.FileSystem;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.window.Window;
+
+
+
+public class ICoop extends AreaGame {
+
+    private final String[] areas = {"Spawn", "OrbWay"};
+    private ICoopPlayer playerFire;
+    private ICoopPlayer playerWater;
+    private int areaIndex;
+    private CenterOfMass centerOfMass;
+    private Vector posCenterOfMass;
+
+    /**
+     * Add all the ICoop areas
+     */
+
+    private void createAreas() {
+        addArea(new Spawn());
+        addArea(new OrbWay());
+    }
+
+    /**
+     * @param window (Window): display context. Not null
+     * @param fileSystem (FileSystem): given file system. Not null
+     * @return true if the game begins properly
+     */
+    @Override
+    public boolean begin(Window window, FileSystem fileSystem) {
+        if (super.begin(window, fileSystem)) {
+            createAreas();
+            areaIndex = 0;
+            initArea(areas[areaIndex]);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * @param deltaTime elapsed time since last update, in seconds, non-negative
+     */
+    @Override
+    public void update(float deltaTime) {
+        if(playerWater.getInDoor() || playerFire.getInDoor()) {
+            if(playerWater.getInDoor()) {
+                switchArea(playerWater.getPassedDoor().getCoordinates());
+            } else if (playerFire.getInDoor()) {
+                switchArea(playerFire.getPassedDoor().getCoordinates());
+            }
+        }
+        super.update(deltaTime);
+    }
+
+    @Override
+    public void end() {
+
+    }
+
+    /**
+     * sets the area named `areaKey` as current area in the game ICoop
+     * @param areaKey (String) title of an area
+     */
+    private void initArea(String areaKey) {
+        ICoopArea area = (ICoopArea) setCurrentArea("Spawn", true);
+        DiscreteCoordinates coordsFire = new DiscreteCoordinates(13, 6);
+        DiscreteCoordinates coordsWater = new DiscreteCoordinates(14,6);
+        playerFire = new ICoopPlayer(area, Orientation.DOWN, coordsFire, "icoop/player", ElementalEntity.Element.FIRE);
+        playerWater = new ICoopPlayer(area, Orientation.DOWN, coordsWater, "icoop/player2", ElementalEntity.Element.WATER);
+        playerFire.enterArea(area, coordsFire);
+        playerWater.enterArea(area, coordsWater);
+    }
+
+    /**
+     * switches from one area to the other
+     * the player is healed when moving to a new area
+     */
+    private void switchArea(DiscreteCoordinates [] position) {
+        playerFire.leaveArea();
+        playerWater.leaveArea();
+        areaIndex = (areaIndex == 0) ? 1 : 0;
+        ICoopArea currentArea = (ICoopArea) setCurrentArea(areas[areaIndex], false);
+        playerFire.enterArea(currentArea, position[0]);
+        playerWater.enterArea(currentArea, position[1]);
+        playerFire.clearPassedDoor();
+        playerFire.clearInDoor();
+        playerWater.clearPassedDoor();
+        playerWater.clearInDoor();
+    }
+
+    @Override
+    public String getTitle() {
+        return "ICoop";
+    }
+}

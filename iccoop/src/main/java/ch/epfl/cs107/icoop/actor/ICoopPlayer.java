@@ -1,0 +1,216 @@
+package ch.epfl.cs107.icoop.actor;
+
+import ch.epfl.cs107.icoop.KeyBindings;
+import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
+import ch.epfl.cs107.play.areagame.actor.Interactable;
+import ch.epfl.cs107.play.areagame.actor.Interactor;
+import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
+import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
+import ch.epfl.cs107.play.engine.actor.Sprite;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.signal.logic.Logic;
+import ch.epfl.cs107.play.window.Button;
+import ch.epfl.cs107.play.window.Canvas;
+import ch.epfl.cs107.play.window.Keyboard;
+
+import javax.swing.text.JTextComponent;
+import java.awt.*;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * A ICoopPlayer is a player for the ICoop game.
+ */
+public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVisitor, Interactor, Interactable, ElementalEntity {
+
+    private final static int MOVE_DURATION = 8;
+    private final Sprite sprite;
+    private final OrientedAnimation currentAnimation;
+    private float hp;
+    private KeyBindings.PlayerKeyBindings playerKeyBindings;
+    private boolean useitem;
+    private final Element element;
+    final Vector anchor = new Vector(0, 0);
+    final Orientation[] orders = {Orientation.DOWN, Orientation.RIGHT , Orientation.UP, Orientation.LEFT};
+    private Door passedDoor;
+    private boolean inDoor;
+    private ICoopPlayerIntercationHandler handler;
+
+    /**
+     * @param owner (Area) area to which the player belong
+     * @param orientation (Orientation) the initial orientation of the player
+     * @param coordinates (DiscreteCoordinates) the initial position in the grid
+     * @param spriteName (String) name of the sprite used as graphical representation
+     * @param element (String) name of the natural element of the player
+     */
+    public ICoopPlayer(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String spriteName, Element element) {
+        super(owner, orientation, coordinates);
+        this.element = element;
+        this.hp = 10;
+        sprite = new Sprite(spriteName, 1.f, 1.f, this);
+        currentAnimation = new OrientedAnimation(spriteName, 4, this ,
+                anchor , orders , 4, 1, 2, 16, 32,
+                true);
+        if(element == Element.FIRE){
+            this.playerKeyBindings = KeyBindings.RED_PLAYER_KEY_BINDINGS;
+        }
+        else if (element == Element.WATER) {
+            this.playerKeyBindings = KeyBindings.BLUE_PLAYER_KEY_BINDINGS;
+        }
+        this.handler = new ICoopPlayerIntercationHandler();
+    }
+
+    /**
+     * @param deltaTime elapsed time since last update, in seconds, non-negative
+     */
+    @Override
+    public void update(float deltaTime) {
+
+
+        Keyboard keyboard = getOwnerArea().getKeyboard();
+        useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
+
+        moveIfPressed(Orientation.LEFT, keyboard.get(playerKeyBindings.left()));
+        moveIfPressed(Orientation.UP, keyboard.get(playerKeyBindings.up()));
+        moveIfPressed(Orientation.RIGHT, keyboard.get(playerKeyBindings.right()));
+        moveIfPressed(Orientation.DOWN, keyboard.get(playerKeyBindings.down()));
+        if(isDisplacementOccurs()){
+            currentAnimation.update(deltaTime);
+        }
+        else{
+            resetMotion();
+        }
+        super.update(deltaTime);
+    }
+
+    /**
+     * @param canvas target, not null
+     */
+    @Override
+    public void draw(Canvas canvas) {
+        currentAnimation.draw(canvas);
+    }
+
+    @Override
+    public boolean takeCellSpace() {
+        return true;
+    }
+
+    @Override
+    public boolean isCellInteractable() {
+        return true;
+    }
+
+    @Override
+    public boolean isViewInteractable() {
+        return true;
+    }
+
+    @Override
+    public List<DiscreteCoordinates> getCurrentCells() {
+        return Collections.singletonList(getCurrentMainCellCoordinates());
+    }
+
+    @Override
+    public List<DiscreteCoordinates> getFieldOfViewCells(){
+        return Collections.singletonList(getCurrentMainCellCoordinates().jump(getOrientation().toVector()));
+    }
+
+    @Override
+    public boolean wantsCellInteraction() {
+        return true;
+    }
+
+    @Override
+    public boolean wantsViewInteraction(){
+        return useitem;
+    }
+
+    @Override
+    public void interactWith(Interactable other, boolean isCellInteraction) {
+        other.acceptInteraction(handler, isCellInteraction);
+    }
+
+    @Override
+    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        ((ICoopInteractionVisitor) v ).interactWith(this, isCellInteraction);
+    }
+
+    /**
+     * Orientate and Move this player in the given orientation if the given button is down
+     *
+     * @param orientation (Orientation): given orientation, not null
+     * @param b           (Button): button corresponding to the given orientation, not null
+     */
+    private void moveIfPressed(Orientation orientation, Button b) {
+        if (b.isDown()) {
+            if (!isDisplacementOccurs()) {
+                orientate(orientation);
+                move(MOVE_DURATION);
+            }
+        }
+    }
+
+    /**
+     * Leave an area by unregister this player
+     */
+    public void leaveArea() {
+        getOwnerArea().unregisterActor(this);
+    }
+
+    /**
+     * makes the player entering a given area
+     * @param area     (Area):  the area to be entered, not null
+     * @param position (DiscreteCoordinates): initial position in the entered area, not null
+     */
+    public void enterArea(Area area, DiscreteCoordinates position) {
+        area.registerActor(this);
+        area.setViewCandidate(this);
+        setOwnerArea(area);
+        setCurrentPosition(position.toVector());
+        resetMotion();
+    }
+
+    /**
+     * @return the natural element of the player
+     */
+    @Override
+    public Element getElement(){ return this.element;}
+
+    /**
+     * @return true if the hp level is <= 0
+     */
+    public boolean isWeak() {
+        return (hp <= 0.f);
+    }
+
+    /**
+     * Center the camera on the player
+     */
+    public void centerCamera() {
+        getOwnerArea().setViewCandidate(this);
+    }
+    public boolean getInDoor(){return inDoor;}
+    public Door getPassedDoor(){return passedDoor;}
+
+    public void clearInDoor(){inDoor = false;}
+    public void clearPassedDoor(){passedDoor = null;}
+    /**
+     * heals the player
+     */
+    public void strengthen() {
+        hp = 10;
+    }
+    private class ICoopPlayerIntercationHandler implements ICoopInteractionVisitor{
+        @Override
+        public void interactWith(Door door, boolean isCellInteraction){
+            passedDoor = door;
+            inDoor = true;
+    }
+    }
+}
+

@@ -1,0 +1,53 @@
+package ch.epfl.cs107.icoop.area.maps;
+
+
+
+import ch.epfl.cs107.icoop.actor.Door;
+import ch.epfl.cs107.icoop.actor.ElementalEntity;
+import ch.epfl.cs107.icoop.actor.ICoopPlayer;
+import ch.epfl.cs107.icoop.area.ICoopArea;
+import ch.epfl.cs107.play.engine.actor.Background;
+import ch.epfl.cs107.play.engine.actor.Foreground;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.signal.logic.Logic;
+import java.util.List;
+
+import java.util.ArrayList;
+
+/**
+ * A specific ICoop area
+ */
+public final class Spawn extends ICoopArea {
+    private ICoopPlayer player;
+    List<DiscreteCoordinates> otherCell;
+
+    /**
+     * @return the player's spawn position in the area
+     */
+    @Override
+    public DiscreteCoordinates getPlayerSpawnPosition() {
+        if(player.getElement() == ElementalEntity.Element.WATER){
+            return new DiscreteCoordinates(14, 6);
+        } else if (player.getElement() == ElementalEntity.Element.FIRE) {
+            return new DiscreteCoordinates(13, 6);
+        }
+        return new DiscreteCoordinates(-1, -1);
+    }
+
+    @Override
+    protected void createArea() {
+
+        registerActor(new Background(this));
+        registerActor(new Foreground(this));
+        otherCell = List.of(new DiscreteCoordinates(19, 16));
+        DiscreteCoordinates [] coords = {new DiscreteCoordinates(1,12), new DiscreteCoordinates(1,5)};
+        registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(19, 15), "OrbWay", Logic.TRUE, coords , otherCell));
+    }
+
+    @Override
+    public String getTitle() {
+        return "Spawn";
+    }
+
+}
