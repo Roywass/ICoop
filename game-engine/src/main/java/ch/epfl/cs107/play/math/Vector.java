@@ -261,5 +261,4 @@ public final class Vector implements Serializable {
     public String toString() {
         return "(" + x + "," + y + ")";
     }
-    
 }

@@ -21,7 +21,8 @@ public class ICoop extends AreaGame {
     private ICoopPlayer playerWater;
     private int areaIndex;
     private CenterOfMass centerOfMass;
-    private Vector posCenterOfMass;
+    public static float DEFAULT_SCALE_FACTOR = 20.f;
+
 
     /**
      * Add all the ICoop areas
@@ -43,6 +44,8 @@ public class ICoop extends AreaGame {
             createAreas();
             areaIndex = 0;
             initArea(areas[areaIndex]);
+            centerOfMass = new CenterOfMass(playerFire, playerWater);
+            centerOfMass.centerCamera(getCurrentArea());
             return true;
         }
         return false;
@@ -60,6 +63,14 @@ public class ICoop extends AreaGame {
                 switchArea(playerFire.getPassedDoor().getCoordinates());
             }
         }
+
+        Vector position_playerA = playerFire.getPosition();
+        Vector position_playerB = playerWater.getPosition();
+        float distance = (position_playerA.sub(position_playerB)).getLength();
+
+        float cameraScaleFactor = (float) Math.max(DEFAULT_SCALE_FACTOR, DEFAULT_SCALE_FACTOR * 0.75 + distance / 2);
+        setCameraScaleFactor(cameraScaleFactor);
+
         super.update(deltaTime);
     }
 
@@ -97,6 +108,11 @@ public class ICoop extends AreaGame {
         playerFire.clearInDoor();
         playerWater.clearPassedDoor();
         playerWater.clearInDoor();
+    }
+
+    private void setCameraScaleFactor(float cameraScaleFactor) {
+        ICoopArea currentArea = (ICoopArea) getCurrentArea();
+        currentArea.setCameraScaleFactor(cameraScaleFactor);
     }
 
     @Override

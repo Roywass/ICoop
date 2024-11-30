@@ -9,7 +9,7 @@ import ch.epfl.cs107.play.window.Window;
  * Base class for all the areas of ICoop
  */
 public abstract class ICoopArea extends Area {
-    public final static float DEFAULT_SCALE_FACTOR = 20.f;
+    public static float DEFAULT_SCALE_FACTOR = 20.f;
     private float cameraScaleFactor = DEFAULT_SCALE_FACTOR;
     /**
      * Area specific callback to initialise the instance
@@ -37,14 +37,19 @@ public abstract class ICoopArea extends Area {
         return false;
     }
 
+    public float setCameraScaleFactor(float cameraScaleFactor) {
+        return this.cameraScaleFactor = cameraScaleFactor;
+    }
+
     /**
      * Getter for ICoop's scale factor
      * @return Scale factor in both the x-direction and the y-direction
      */
     @Override
-    public final float getCameraScaleFactor() {
+    public float getCameraScaleFactor() {
         return cameraScaleFactor;
     }
+
     @Override
     public boolean isViewCentered() { return true; }
 

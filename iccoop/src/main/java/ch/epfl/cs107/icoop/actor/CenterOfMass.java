@@ -8,6 +8,7 @@ import ch.epfl.cs107.play.math.Vector;
 public class CenterOfMass implements Actor {
 
     private final Actor[] actors;
+    private Actor viewCandidate;
 
     public CenterOfMass(Actor actor, Actor... restOfActors) {
         this.actors = new Actor[restOfActors.length + 1];
@@ -36,5 +37,9 @@ public class CenterOfMass implements Actor {
             velocity = velocity.add(actor.getVelocity());
         }
         return velocity.mul(1f / actors.length);
+    }
+
+    public void centerCamera(Area area) {
+        area.setViewCandidate(this.actors[0]);
     }
 }
