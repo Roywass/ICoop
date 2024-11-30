@@ -16,6 +16,7 @@ import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.window.Button;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
+import ch.epfl.cs107.icoop.actor.Explosives;
 
 import javax.swing.text.JTextComponent;
 import java.awt.*;
@@ -73,7 +74,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         Keyboard keyboard = getOwnerArea().getKeyboard();
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
-
+        
         moveIfPressed(Orientation.LEFT, keyboard.get(playerKeyBindings.left()));
         moveIfPressed(Orientation.UP, keyboard.get(playerKeyBindings.up()));
         moveIfPressed(Orientation.RIGHT, keyboard.get(playerKeyBindings.right()));
@@ -210,7 +211,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         public void interactWith(Door door, boolean isCellInteraction){
             passedDoor = door;
             inDoor = true;
-    }
+        }
     }
 }
 

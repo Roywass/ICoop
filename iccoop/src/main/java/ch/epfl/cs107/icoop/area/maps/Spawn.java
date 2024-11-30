@@ -2,9 +2,7 @@ package ch.epfl.cs107.icoop.area.maps;
 
 
 
-import ch.epfl.cs107.icoop.actor.Door;
-import ch.epfl.cs107.icoop.actor.ElementalEntity;
-import ch.epfl.cs107.icoop.actor.ICoopPlayer;
+import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
@@ -43,6 +41,9 @@ public final class Spawn extends ICoopArea {
         otherCell = List.of(new DiscreteCoordinates(19, 16));
         DiscreteCoordinates [] coords = {new DiscreteCoordinates(1,12), new DiscreteCoordinates(1,5)};
         registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(19, 15), "OrbWay", Logic.TRUE, coords , otherCell));
+        registerActor(new Rock(this, Orientation.DOWN, new DiscreteCoordinates(10,10)));
+        registerActor(new Obstacle(this, Orientation.UP, new DiscreteCoordinates(10,9)));
+        registerActor(new Explosives(this, Orientation.UP, new DiscreteCoordinates(10,8)));
     }
 
     @Override
