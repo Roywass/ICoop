@@ -22,6 +22,7 @@ public class ICoop extends AreaGame {
     private int areaIndex;
     private CenterOfMass centerOfMass;
     public static float DEFAULT_SCALE_FACTOR = 20.f;
+    private Explosives explosives;
 
 
     /**
@@ -61,6 +62,16 @@ public class ICoop extends AreaGame {
                 switchArea(playerWater.getPassedDoor().getCoordinates());
             } else if (playerFire.getInDoor()) {
                 switchArea(playerFire.getPassedDoor().getCoordinates());
+            }
+        }
+        if(playerFire.getbombIsActivated() || playerWater.getbombIsActivated()) {
+            if(playerFire.getbombIsActivated()) {
+                explosives = playerFire.getBombActivated();
+                explosives.isActivated();
+            }
+            if(playerWater.getbombIsActivated()) {
+                explosives = playerWater.getBombActivated();
+                explosives.isActivated();
             }
         }
 

@@ -40,6 +40,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private Door passedDoor;
     private boolean inDoor;
     private ICoopPlayerIntercationHandler handler;
+    private Explosives bombActivated;
+    private boolean bombIsActivated;
 
     /**
      * @param owner (Area) area to which the player belong
@@ -74,7 +76,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         Keyboard keyboard = getOwnerArea().getKeyboard();
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
-        
+
         moveIfPressed(Orientation.LEFT, keyboard.get(playerKeyBindings.left()));
         moveIfPressed(Orientation.UP, keyboard.get(playerKeyBindings.up()));
         moveIfPressed(Orientation.RIGHT, keyboard.get(playerKeyBindings.right()));
@@ -200,6 +202,13 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
     public void clearInDoor(){inDoor = false;}
     public void clearPassedDoor(){passedDoor = null;}
+
+    public boolean getbombIsActivated(){return bombIsActivated;}
+    public Explosives getBombActivated(){return bombActivated;}
+
+    public void clearBombIsActivated(){bombIsActivated = false;}
+    public void clearBombActivated(){bombActivated = null;}
+
     /**
      * heals the player
      */
@@ -209,8 +218,16 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private class ICoopPlayerIntercationHandler implements ICoopInteractionVisitor{
         @Override
         public void interactWith(Door door, boolean isCellInteraction){
+            System.out.println("bite");
             passedDoor = door;
             inDoor = true;
+        }
+        @Override
+        public void interactWith(Explosives explosives, boolean isCellInteraction){
+            bombActivated = explosives;
+            if(useitem){
+                bombIsActivated = true;
+            }
         }
     }
 }
