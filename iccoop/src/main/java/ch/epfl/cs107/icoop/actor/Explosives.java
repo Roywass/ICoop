@@ -15,6 +15,7 @@ import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.icoop.actor.ICoopPlayer;
 import ch.epfl.cs107.play.window.Keyboard;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -27,15 +28,21 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
     private int timer;
     private Animation animationExplosion;
     private boolean hasExploded = false;
+    private Rock brokenRock;
+    private boolean rockIsBroken = false;
+    private ExplosivesIntercationHandler handler;
+    private int timer2;
 
     public Explosives(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
         animation = new Animation("icoop/explosive", 2, 1, 1, this , 16, 16,
                 ANIMATION_DURATION/2, true);
         timer = 50;
+        timer2 = ANIMATION_DURATION/7;
         isActivated = false;
         animationExplosion = new Animation("icoop/explosion", 7, 1, 1, this , 32, 32,
                 ANIMATION_DURATION/7, false);
+        this.handler = new ExplosivesIntercationHandler();
 
     }
 
@@ -56,7 +63,7 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
 
     @Override
     public boolean isCellInteractable() {
-        return true;
+        return false;
     }
 
     @Override
@@ -71,11 +78,12 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
 
     @Override
     public List<DiscreteCoordinates> getFieldOfViewCells() {
-        Collections.singletonList(getCurrentMainCellCoordinates().jump(Orientation.UP.toVector()));
-        Collections.singletonList(getCurrentMainCellCoordinates().jump(Orientation.DOWN.toVector()));
-        Collections.singletonList(getCurrentMainCellCoordinates().jump(Orientation.LEFT.toVector()));
-        Collections.singletonList(getCurrentMainCellCoordinates().jump(Orientation.RIGHT.toVector()));
-        return List.of();
+        List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
+        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.UP.toVector()));
+        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.DOWN.toVector()));
+        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.LEFT.toVector()));
+        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.RIGHT.toVector()));
+        return fieldOfView;
     }
 
     @Override
@@ -90,7 +98,7 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
 
     @Override
     public void interactWith(Interactable other, boolean isCellInteraction) {
-
+        other.acceptInteraction(handler, isCellInteraction);
     }
     public boolean gethasExploded() {
         return hasExploded;
@@ -105,6 +113,7 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
                 animation = animationExplosion;
                 isActivated = false;
                 hasExploded = true;
+                timer2 -= deltaTime;
 
 
             }
@@ -118,5 +127,22 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
     }
     public void leaveArea(){
         getOwnerArea().unregisterActor(this);
+    }
+
+    public Rock getBrokenRock() {
+        return brokenRock;
+    }
+    public void clearBrokenRock(){brokenRock = null;}
+
+    public int getTimer2(){
+        return timer2;
+    }
+
+
+    private class ExplosivesIntercationHandler implements ICoopInteractionVisitor {
+        @Override
+        public void interactWith(Rock rock, boolean isCellInteraction) {
+            brokenRock = rock;
+        }
     }
 }

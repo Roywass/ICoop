@@ -24,13 +24,8 @@ public final class Spawn extends ICoopArea {
      * @return the player's spawn position in the area
      */
     @Override
-    public DiscreteCoordinates getPlayerSpawnPosition() {
-        if(player.getElement() == ElementalEntity.Element.WATER){
-            return new DiscreteCoordinates(14, 6);
-        } else if (player.getElement() == ElementalEntity.Element.FIRE) {
-            return new DiscreteCoordinates(13, 6);
-        }
-        return new DiscreteCoordinates(-1, -1);
+    public DiscreteCoordinates [] getPlayerSpawnPosition() {
+        return new DiscreteCoordinates [] {new DiscreteCoordinates(13,6), new DiscreteCoordinates(14,6)};
     }
 
     @Override
@@ -42,8 +37,8 @@ public final class Spawn extends ICoopArea {
         DiscreteCoordinates [] coords = {new DiscreteCoordinates(1,12), new DiscreteCoordinates(1,5)};
         registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(19, 15), "OrbWay", Logic.TRUE, coords , otherCell));
         registerActor(new Rock(this, Orientation.DOWN, new DiscreteCoordinates(10,10)));
-        registerActor(new Obstacle(this, Orientation.UP, new DiscreteCoordinates(10,9)));
-        registerActor(new Explosives(this, Orientation.UP, new DiscreteCoordinates(10,8)));
+        registerActor(new Explosives(this, Orientation.UP, new DiscreteCoordinates(11,10)));
+        registerActor(new Rock(this, Orientation.DOWN, new DiscreteCoordinates(12,10)));
     }
 
     @Override

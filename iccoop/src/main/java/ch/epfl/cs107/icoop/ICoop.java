@@ -10,6 +10,7 @@ import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
 
 
@@ -73,6 +74,24 @@ public class ICoop extends AreaGame {
                 explosives = playerWater.getBombActivated();
                 explosives.isActivated();
             }
+            if(explosives.getTimer2() <= 0){
+                explosives.leaveArea();
+                explosives.getBrokenRock().leaveArea();
+                explosives.clearBrokenRock();
+                playerFire.clearBombActivated();
+                playerWater.clearBombActivated();
+                playerWater.clearBombIsActivated();
+                playerFire.clearBombIsActivated();
+            }
+        }
+        Keyboard keyboard = getCurrentArea().getKeyboard();
+        if(keyboard.get(KeyBindings.RESET_GAME).isPressed()){
+            begin(getWindow(), getFileSystem());
+        }
+        if(keyboard.get(KeyBindings.RESET_AREA).isPressed()){
+            getCurrentArea().begin(getWindow(), getFileSystem());
+            playerFire.enterArea(getCurrentArea(), ((ICoopArea) getCurrentArea()).getPlayerSpawnPosition()[0]);
+            playerWater.enterArea(getCurrentArea(), ((ICoopArea) getCurrentArea()).getPlayerSpawnPosition()[1]);
         }
 
         Vector position_playerA = playerFire.getPosition();

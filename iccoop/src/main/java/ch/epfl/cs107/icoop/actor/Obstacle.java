@@ -30,7 +30,7 @@ public class Obstacle extends AreaEntity implements Interactable {
 
     @Override
     public boolean isViewInteractable() {
-        return true;
+        return false;
     }
 
     @Override

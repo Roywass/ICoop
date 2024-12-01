@@ -1,14 +1,16 @@
 package ch.epfl.cs107.icoop.actor;
 
+import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.Actor;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.window.Canvas;
 
-public class Rock extends Obstacle implements Interactable {
+public class Rock extends Obstacle implements Interactable, ICoopInteractionVisitor {
     private final Sprite sprite;
 
     public Rock(Area area, Orientation orientation, DiscreteCoordinates position) {
@@ -20,9 +22,25 @@ public class Rock extends Obstacle implements Interactable {
     public boolean takeCellSpace() {
         return true;
     }
+    @Override
+    public boolean isCellInteractable() {
+        return true;
+    }
+    @Override
+    public boolean isViewInteractable() {
+        return true;
+    }
 
     @Override
     public void draw(Canvas canvas) {
         sprite.draw(canvas);
+    }
+
+    @Override
+    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
+    }
+    public void leaveArea(){
+        getOwnerArea().unregisterActor(this);
     }
 }

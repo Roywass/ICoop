@@ -218,7 +218,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private class ICoopPlayerIntercationHandler implements ICoopInteractionVisitor{
         @Override
         public void interactWith(Door door, boolean isCellInteraction){
-            System.out.println("bite");
             passedDoor = door;
             inDoor = true;
         }
