@@ -84,6 +84,7 @@ public final class ICoopBehavior extends AreaBehavior {
 
         @Override
         protected boolean canEnter(Interactable entity) {
+            System.out.println(entities.size());
             return type.isWalkable;
         }
 
