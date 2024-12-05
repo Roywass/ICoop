@@ -5,25 +5,29 @@ import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
 import ch.epfl.cs107.icoop.area.maps.OrbWay;
 import ch.epfl.cs107.icoop.area.maps.Spawn;
+import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.play.areagame.AreaGame;
+import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
 
 
 
-public class ICoop extends AreaGame {
+public class ICoop extends AreaGame implements DialogHandler {
 
     private final String[] areas = {"Spawn", "OrbWay"};
     private ICoopPlayer playerFire;
     private ICoopPlayer playerWater;
     private int areaIndex;
     private CenterOfMass centerOfMass;
-    public static float DEFAULT_SCALE_FACTOR = 20.f;
+    public static float DEFAULT_SCALE_FACTOR = 19.f;
     private Explosives explosives;
+    private Dialog dialogActif;
 
 
     /**
@@ -76,7 +80,6 @@ public class ICoop extends AreaGame {
             }
             if(explosives.getTimer2() <= 0){
                 explosives.leaveArea();
-                explosives.getBrokenRock().leaveArea();
                 explosives.clearBrokenRock();
                 playerFire.clearBombActivated();
                 playerWater.clearBombActivated();
@@ -88,8 +91,10 @@ public class ICoop extends AreaGame {
         if(keyboard.get(KeyBindings.RESET_GAME).isPressed()){
             begin(getWindow(), getFileSystem());
         }
-        if(keyboard.get(KeyBindings.RESET_AREA).isPressed()){
+        if(keyboard.get(KeyBindings.RESET_AREA).isPressed() || playerFire.getHealth().isOff() || playerWater.getHealth().isOff()) {
             getCurrentArea().begin(getWindow(), getFileSystem());
+            playerFire.getHealth().resetHealth();
+            playerWater.getHealth().resetHealth();
             playerFire.enterArea(getCurrentArea(), ((ICoopArea) getCurrentArea()).getPlayerSpawnPosition()[0]);
             playerWater.enterArea(getCurrentArea(), ((ICoopArea) getCurrentArea()).getPlayerSpawnPosition()[1]);
         }
@@ -106,6 +111,8 @@ public class ICoop extends AreaGame {
 
     @Override
     public void end() {
+    }
+    public void setActiveDialog(Dialog dialog) {
 
     }
 
@@ -138,6 +145,11 @@ public class ICoop extends AreaGame {
         playerFire.clearInDoor();
         playerWater.clearPassedDoor();
         playerWater.clearInDoor();
+    }
+
+    @Override
+    public void publish(Dialog dialog) {
+        setActiveDialog(dialog);
     }
 
     private void setCameraScaleFactor(float cameraScaleFactor) {

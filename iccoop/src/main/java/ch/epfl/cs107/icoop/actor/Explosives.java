@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Explosives extends AreaEntity implements Interactor, ICoopInteractionVisitor, Interactable {
+public class Explosives extends AreaEntity implements Interactor, ICoopInteractionVisitor, Interactable, DamageType {
     private Sprite sprite;
     private String spriteName;
     private final static int ANIMATION_DURATION = 24;
@@ -32,23 +32,31 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
     private boolean rockIsBroken = false;
     private ExplosivesIntercationHandler handler;
     private int timer2;
+    private DAMAGE_TYPE damageType;
+    private ICoopPlayer playerICoop;
 
     public Explosives(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
         animation = new Animation("icoop/explosive", 2, 1, 1, this , 16, 16,
                 ANIMATION_DURATION/2, true);
         timer = 50;
-        timer2 = ANIMATION_DURATION/7;
+        timer2 = ANIMATION_DURATION/3;
         isActivated = false;
         animationExplosion = new Animation("icoop/explosion", 7, 1, 1, this , 32, 32,
                 ANIMATION_DURATION/7, false);
         this.handler = new ExplosivesIntercationHandler();
+        this.damageType = DAMAGE_TYPE.PHYSICAL;
 
     }
 
     @Override
     public boolean takeCellSpace() {
         return false;
+    }
+
+    @Override
+    public DAMAGE_TYPE getDamageType() {
+        return damageType;
     }
 
     @Override
@@ -103,6 +111,9 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
     public boolean gethasExploded() {
         return hasExploded;
     }
+    public void setHasExploded(boolean hasExploded) {
+        this.hasExploded = hasExploded;
+    }
 
     @Override
     public void update(float deltaTime) {
@@ -138,11 +149,28 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
         return timer2;
     }
 
+    public ICoopPlayer getPlayerICoop() {
+        return playerICoop;
+    }
+    public void clearPlayerICoop(){playerICoop = null;}
 
     private class ExplosivesIntercationHandler implements ICoopInteractionVisitor {
         @Override
         public void interactWith(Rock rock, boolean isCellInteraction) {
             brokenRock = rock;
+            if(hasExploded){
+                brokenRock.leaveArea();
+            }
+        }
+        @Override
+        public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
+            if(hasExploded) {
+                playerICoop = player;
+                if(!playerICoop.getIsImmune()) {
+                    playerICoop.getHealth().decrease(10);
+                    playerICoop.setIsImmune(true);
+                }
+            }
         }
     }
 }

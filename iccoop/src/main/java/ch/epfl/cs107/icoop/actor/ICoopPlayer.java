@@ -11,6 +11,7 @@ import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.window.Button;
@@ -26,11 +27,11 @@ import java.util.List;
 /**
  * A ICoopPlayer is a player for the ICoop game.
  */
-public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVisitor, Interactor, Interactable, ElementalEntity {
+public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVisitor, Interactor, Interactable, ElementalEntity, DamageType{
 
     private final static int MOVE_DURATION = 8;
     private final Sprite sprite;
-    private final OrientedAnimation currentAnimation;
+    private OrientedAnimation currentAnimation;
     private float hp;
     private KeyBindings.PlayerKeyBindings playerKeyBindings;
     private boolean useitem;
@@ -42,6 +43,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private ICoopPlayerIntercationHandler handler;
     private Explosives bombActivated;
     private boolean bombIsActivated;
+    private Health health;
+    private final static int MAX_LIFE = 20;
+    private int timerImmune = -1;
+    private DAMAGE_TYPE damageType;
+    private boolean drawIsImmune = false;
+    private boolean isImmune = false;
 
     /**
      * @param owner (Area) area to which the player belong
@@ -65,6 +72,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             this.playerKeyBindings = KeyBindings.BLUE_PLAYER_KEY_BINDINGS;
         }
         this.handler = new ICoopPlayerIntercationHandler();
+        health = new Health(this , Transform.I.translated(0, 1.75f), MAX_LIFE ,
+                true);
     }
 
     /**
@@ -87,15 +96,61 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         else{
             resetMotion();
         }
+
+        timerImmune -= deltaTime;
+        if(timerImmune <= 0){
+            setIsImmune(false);
+        }
+
         super.update(deltaTime);
+        drawIsImmune = false;
     }
+
+    public Element damageToElement(DAMAGE_TYPE damageType){
+        if(damageType == DAMAGE_TYPE.FIRE){
+            return Element.FIRE;
+        }
+        if(damageType == DAMAGE_TYPE.WATER){
+            return Element.WATER;
+        }
+        else{return null;}
+    }
+
+    public boolean isInvulnerable(DAMAGE_TYPE damageType){
+
+        if(this.element.equals(damageToElement(damageType))){
+            return true;
+        }
+        return false;
+    }
+    public boolean getIsImmune(){
+        return isImmune;
+    }
+    public void setIsImmune(boolean immune){
+        isImmune = immune;
+        if(immune){
+            timerImmune = 24;
+        }
+    }
+
+    @Override
+    public DAMAGE_TYPE getDamageType() {
+        return damageType;
+    }
+
+
 
     /**
      * @param canvas target, not null
      */
     @Override
     public void draw(Canvas canvas) {
-        currentAnimation.draw(canvas);
+        if(timerImmune >= 0 && timerImmune % 6 == 0 ){
+            currentAnimation.draw(canvas);
+        } else if (timerImmune <= 0) {
+            currentAnimation.draw(canvas);
+        }
+        health.draw(canvas);
     }
 
     @Override
@@ -141,6 +196,19 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICoopInteractionVisitor) v ).interactWith(this, isCellInteraction);
+    }
+
+    public Health getHealth() {
+        return health;
+    }
+
+    public boolean takeDamage(){
+        if(this.getbombIsActivated()){
+            if(!bombActivated.gethasExploded()){
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

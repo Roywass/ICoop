@@ -19,7 +19,7 @@ import java.util.List;
  * <p>
  * Health also implements Logic, which allows to know if the entity lost all of its health points or not.
  */
-public class Health implements Graphics, Logic {
+public class Health implements Graphics, Logic{
 
     /**
      * A positionable to the parent entity to draw the health bar on top of
@@ -42,6 +42,7 @@ public class Health implements Graphics, Logic {
      * The actual number of health points the entity currently has
      */
     private int healthPoints;
+    private DamageType damageType;
 
     /**
      * The default Health constructor.
