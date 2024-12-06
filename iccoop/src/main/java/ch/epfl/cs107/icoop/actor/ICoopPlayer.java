@@ -101,7 +101,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         if(timerImmune <= 0){
             setIsImmune(false);
         }
-
         super.update(deltaTime);
         drawIsImmune = false;
     }

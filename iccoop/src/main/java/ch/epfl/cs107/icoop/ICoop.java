@@ -27,7 +27,8 @@ public class ICoop extends AreaGame implements DialogHandler {
     private CenterOfMass centerOfMass;
     public static float DEFAULT_SCALE_FACTOR = 19.f;
     private Explosives explosives;
-    private Dialog dialogActif;
+    private Dialog dialogActif = new Dialog("welcome");
+    private boolean verif = true;
 
 
     /**
@@ -106,14 +107,34 @@ public class ICoop extends AreaGame implements DialogHandler {
         float cameraScaleFactor = (float) Math.max(DEFAULT_SCALE_FACTOR, DEFAULT_SCALE_FACTOR * 0.75 + distance / 2);
         setCameraScaleFactor(cameraScaleFactor);
 
-        super.update(deltaTime);
+        if (verif){
+            super.update(deltaTime);
+            verif = false;
+        }
+        else {
+            if (!(dialogActif == null)) {
+                dialogActif.draw(getWindow());
+                if (keyboard.get(KeyBindings.NEXT_DIALOG).isPressed()) {
+                    System.out.println("z");
+                    dialogActif.update(deltaTime);
+                }
+                if (dialogActif.isCompleted()) {
+                    dialogActif = null;
+                }
+            } else {
+                super.update(deltaTime);
+            }
+        }
+
+
+
     }
 
     @Override
     public void end() {
     }
     public void setActiveDialog(Dialog dialog) {
-
+        dialogActif = dialog;
     }
 
     /**
