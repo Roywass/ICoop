@@ -27,7 +27,7 @@ public class ICoop extends AreaGame implements DialogHandler {
     private CenterOfMass centerOfMass;
     public static float DEFAULT_SCALE_FACTOR = 19.f;
     private Explosives explosives;
-    private Dialog dialogActif = new Dialog("welcome");
+    private Dialog dialogActif= null;
     private boolean verif = true;
 
 
@@ -36,7 +36,7 @@ public class ICoop extends AreaGame implements DialogHandler {
      */
 
     private void createAreas() {
-        addArea(new Spawn());
+        addArea(new Spawn(this));
         addArea(new OrbWay());
     }
 
@@ -91,6 +91,7 @@ public class ICoop extends AreaGame implements DialogHandler {
         Keyboard keyboard = getCurrentArea().getKeyboard();
         if(keyboard.get(KeyBindings.RESET_GAME).isPressed()){
             begin(getWindow(), getFileSystem());
+            verif = true;
         }
         if(keyboard.get(KeyBindings.RESET_AREA).isPressed() || playerFire.getHealth().isOff() || playerWater.getHealth().isOff()) {
             getCurrentArea().begin(getWindow(), getFileSystem());
@@ -98,6 +99,8 @@ public class ICoop extends AreaGame implements DialogHandler {
             playerWater.getHealth().resetHealth();
             playerFire.enterArea(getCurrentArea(), ((ICoopArea) getCurrentArea()).getPlayerSpawnPosition()[0]);
             playerWater.enterArea(getCurrentArea(), ((ICoopArea) getCurrentArea()).getPlayerSpawnPosition()[1]);
+            dialogActif = null;
+
         }
 
         Vector position_playerA = playerFire.getPosition();
@@ -115,7 +118,6 @@ public class ICoop extends AreaGame implements DialogHandler {
             if (!(dialogActif == null)) {
                 dialogActif.draw(getWindow());
                 if (keyboard.get(KeyBindings.NEXT_DIALOG).isPressed()) {
-                    System.out.println("z");
                     dialogActif.update(deltaTime);
                 }
                 if (dialogActif.isCompleted()) {
@@ -145,8 +147,8 @@ public class ICoop extends AreaGame implements DialogHandler {
         ICoopArea area = (ICoopArea) setCurrentArea("Spawn", true);
         DiscreteCoordinates coordsFire = new DiscreteCoordinates(13, 6);
         DiscreteCoordinates coordsWater = new DiscreteCoordinates(14,6);
-        playerFire = new ICoopPlayer(area, Orientation.DOWN, coordsFire, "icoop/player", ElementalEntity.Element.FIRE);
-        playerWater = new ICoopPlayer(area, Orientation.DOWN, coordsWater, "icoop/player2", ElementalEntity.Element.WATER);
+        playerFire = new ICoopPlayer(area, Orientation.DOWN, coordsFire, "icoop/player", ElementalEntity.Element.FIRE, this);
+        playerWater = new ICoopPlayer(area, Orientation.DOWN, coordsWater, "icoop/player2", ElementalEntity.Element.WATER, this);
         playerFire.enterArea(area, coordsFire);
         playerWater.enterArea(area, coordsWater);
     }

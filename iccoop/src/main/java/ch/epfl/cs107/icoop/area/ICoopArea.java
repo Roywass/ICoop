@@ -53,5 +53,6 @@ public abstract class ICoopArea extends Area {
     @Override
     public boolean isViewCentered() { return true; }
 
+
 }
 

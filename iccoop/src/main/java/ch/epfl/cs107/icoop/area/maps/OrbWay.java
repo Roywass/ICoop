@@ -1,7 +1,9 @@
 package ch.epfl.cs107.icoop.area.maps;
 
 import ch.epfl.cs107.icoop.actor.Door;
+import ch.epfl.cs107.icoop.actor.ElementalEntity;
 import ch.epfl.cs107.icoop.actor.ICoopPlayer;
+import ch.epfl.cs107.icoop.actor.Orb;
 import ch.epfl.cs107.icoop.area.ICoopArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
@@ -36,6 +38,9 @@ public final class OrbWay extends ICoopArea {
         registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(0, 14), "Spawn", Logic.TRUE, coords, doorOtherCell1));
         doorOtherCell2 = List.of(new DiscreteCoordinates(0, 4), new DiscreteCoordinates(0,5), new DiscreteCoordinates(0,6), new DiscreteCoordinates(0,7));
         registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(0, 8), "Spawn", Logic.TRUE, coords, doorOtherCell2));
+        registerActor(new Orb(this, Orientation.UP, new DiscreteCoordinates(17,12), Orb.OrbType.FIRE));
+        registerActor(new Orb(this, Orientation.UP, new DiscreteCoordinates(17,6), Orb.OrbType.WATER));
+
     }
 
     @Override

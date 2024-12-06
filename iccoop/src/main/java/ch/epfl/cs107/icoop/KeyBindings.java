@@ -1,5 +1,7 @@
 package ch.epfl.cs107.icoop;
 
+import java.awt.event.KeyEvent;
+
 import static ch.epfl.cs107.play.window.Keyboard.*;
 
 /**
@@ -16,7 +18,7 @@ public final class KeyBindings {
     /**
      * Touches utilisées pour le joueur bleu.
      */
-    public static final PlayerKeyBindings BLUE_PLAYER_KEY_BINDINGS = new PlayerKeyBindings(I, J, K, L, U, O);
+    public static final PlayerKeyBindings BLUE_PLAYER_KEY_BINDINGS = new PlayerKeyBindings(KeyEvent.VK_UP, KeyEvent.VK_LEFT, KeyEvent.VK_DOWN, KeyEvent.VK_RIGHT, U, O);
     /**
      * Key to move on to the next dialogue.
      */

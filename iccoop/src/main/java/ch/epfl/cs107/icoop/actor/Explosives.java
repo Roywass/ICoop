@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Explosives extends AreaEntity implements Interactor, ICoopInteractionVisitor, Interactable, DamageType {
+public class Explosives extends ICoopCollectable implements Interactor, ICoopInteractionVisitor, Interactable{
     private Sprite sprite;
     private String spriteName;
     private final static int ANIMATION_DURATION = 24;
@@ -32,7 +32,6 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
     private boolean rockIsBroken = false;
     private ExplosivesIntercationHandler handler;
     private int timer2;
-    private DAMAGE_TYPE damageType;
     private ICoopPlayer playerICoop;
 
     public Explosives(Area area, Orientation orientation, DiscreteCoordinates position) {
@@ -45,18 +44,12 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
         animationExplosion = new Animation("icoop/explosion", 7, 1, 1, this , 32, 32,
                 ANIMATION_DURATION/7, false);
         this.handler = new ExplosivesIntercationHandler();
-        this.damageType = DAMAGE_TYPE.PHYSICAL;
 
     }
 
     @Override
     public boolean takeCellSpace() {
         return false;
-    }
-
-    @Override
-    public DAMAGE_TYPE getDamageType() {
-        return damageType;
     }
 
     @Override
@@ -71,7 +64,16 @@ public class Explosives extends AreaEntity implements Interactor, ICoopInteracti
 
     @Override
     public boolean isCellInteractable() {
-        return false;
+        if(hasExploded) {
+            return false;
+        }
+        else if (isCollected()) {
+            return false;
+        }
+        else {
+            return true;
+        }
+
     }
 
     @Override

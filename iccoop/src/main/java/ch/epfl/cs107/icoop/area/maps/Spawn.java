@@ -2,13 +2,18 @@ package ch.epfl.cs107.icoop.area.maps;
 
 
 
+import ch.epfl.cs107.icoop.KeyBindings;
 import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
+import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.play.engine.actor.Background;
+import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.signal.logic.Logic;
+import ch.epfl.cs107.play.window.Keyboard;
+
 import java.util.List;
 
 import java.util.ArrayList;
@@ -16,9 +21,14 @@ import java.util.ArrayList;
 /**
  * A specific ICoop area
  */
-public final class Spawn extends ICoopArea {
+public final class Spawn extends ICoopArea{
     private ICoopPlayer player;
+    private DialogHandler dialog ;
     List<DiscreteCoordinates> otherCell;
+
+    public Spawn(DialogHandler dialog) {
+        this.dialog = dialog;
+    }
 
     /**
      * @return the player's spawn position in the area
@@ -39,6 +49,8 @@ public final class Spawn extends ICoopArea {
         registerActor(new Rock(this, Orientation.DOWN, new DiscreteCoordinates(10,10)));
         registerActor(new Explosives(this, Orientation.UP, new DiscreteCoordinates(11,10)));
         registerActor(new Explosives(this, Orientation.DOWN, new DiscreteCoordinates(12,10)));
+
+        dialog.publish(new Dialog("welcome"));
     }
 
     @Override

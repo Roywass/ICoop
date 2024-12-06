@@ -1,6 +1,7 @@
 package ch.epfl.cs107.icoop.actor;
 
 import ch.epfl.cs107.icoop.KeyBindings;
+import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
@@ -29,7 +30,7 @@ import java.util.List;
  */
 public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVisitor, Interactor, Interactable, ElementalEntity, DamageType{
 
-    private final static int MOVE_DURATION = 8;
+    private final static int MOVE_DURATION = 5;
     private final Sprite sprite;
     private OrientedAnimation currentAnimation;
     private float hp;
@@ -49,6 +50,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private DAMAGE_TYPE damageType;
     private boolean drawIsImmune = false;
     private boolean isImmune = false;
+    private Orb orbInteraction;
+    private DialogHandler dialog;
 
     /**
      * @param owner (Area) area to which the player belong
@@ -57,8 +60,9 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
      * @param spriteName (String) name of the sprite used as graphical representation
      * @param element (String) name of the natural element of the player
      */
-    public ICoopPlayer(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String spriteName, Element element) {
+    public ICoopPlayer(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String spriteName, Element element, DialogHandler dialog) {
         super(owner, orientation, coordinates);
+        this.dialog = dialog;
         this.element = element;
         this.hp = 10;
         sprite = new Sprite(spriteName, 1.f, 1.f, this);
@@ -197,6 +201,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         ((ICoopInteractionVisitor) v ).interactWith(this, isCellInteraction);
     }
 
+    public boolean canCollectItem(Orb orb){
+        return orb.getElement().equals(element);
+    }
+
     public Health getHealth() {
         return health;
     }
@@ -276,6 +284,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     public void clearBombIsActivated(){bombIsActivated = false;}
     public void clearBombActivated(){bombActivated = null;}
 
+
     /**
      * heals the player
      */
@@ -283,6 +292,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         hp = 10;
     }
     private class ICoopPlayerIntercationHandler implements ICoopInteractionVisitor{
+
         @Override
         public void interactWith(Door door, boolean isCellInteraction){
             passedDoor = door;
@@ -291,8 +301,19 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         @Override
         public void interactWith(Explosives explosives, boolean isCellInteraction){
             bombActivated = explosives;
+            if(isCellInteraction){
+                bombActivated.leaveArea();
+            }
             if(useitem){
                 bombIsActivated = true;
+            }
+        }
+        @Override
+        public void interactWith(Orb orb, boolean isCellInteraction) {
+            if(canCollectItem(orb)){
+                orb.leaveArea();
+                dialog.publish(orb.getDialogue());
+
             }
         }
     }
