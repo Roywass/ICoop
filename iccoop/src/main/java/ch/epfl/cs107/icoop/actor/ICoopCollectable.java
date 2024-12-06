@@ -28,5 +28,8 @@ abstract class ICoopCollectable extends CollectableAreaEntity implements Interac
     public boolean isViewInteractable() {
         return false;
     }
+    public void leaveArea(){
+        getOwnerArea().unregisterActor(this);
+    }
 
 }

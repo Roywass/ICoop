@@ -52,6 +52,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private boolean isImmune = false;
     private Orb orbInteraction;
     private DialogHandler dialog;
+    private boolean orbCollected = false;
+    private PressurePlate onPressurePlate;
 
     /**
      * @param owner (Area) area to which the player belong
@@ -117,6 +119,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             return Element.WATER;
         }
         else{return null;}
+    }
+
+    public void setTimerImmune(int timer){
+        timerImmune = timer;
     }
 
     public boolean isInvulnerable(DAMAGE_TYPE damageType){
@@ -209,15 +215,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         return health;
     }
 
-    public boolean takeDamage(){
-        if(this.getbombIsActivated()){
-            if(!bombActivated.gethasExploded()){
-                return true;
-            }
-        }
-        return false;
-    }
-
     /**
      * Orientate and Move this player in the given orientation if the given button is down
      *
@@ -284,6 +281,11 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     public void clearBombIsActivated(){bombIsActivated = false;}
     public void clearBombActivated(){bombActivated = null;}
 
+    public boolean getOrbCollected(){return orbCollected;}
+    public PressurePlate getPressurePlate(){
+        return null;
+    }
+
 
     /**
      * heals the player
@@ -313,8 +315,21 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             if(canCollectItem(orb)){
                 orb.leaveArea();
                 dialog.publish(orb.getDialogue());
-
+                orbCollected = true;
             }
+        }
+
+        @Override
+        public void interactWith(Heart heart, boolean isCellInteraction) {
+            heart.leaveArea();
+            getHealth().increase(1);
+        }
+
+        @Override
+        public void interactWith(PressurePlate pressurePlate, boolean isCellInteraction) {
+            onPressurePlate = pressurePlate;
+            System.out.println("a");
+
         }
     }
 }

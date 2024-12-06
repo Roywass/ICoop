@@ -28,8 +28,5 @@ abstract class ElementalItem extends ICoopCollectable implements ElementalEntity
     public Element getElement(){
         return this.element;
     }
-    public void leaveArea(){
-        getOwnerArea().unregisterActor(this);
-    }
 
 }

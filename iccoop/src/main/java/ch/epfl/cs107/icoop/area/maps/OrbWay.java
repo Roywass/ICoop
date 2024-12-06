@@ -1,9 +1,6 @@
 package ch.epfl.cs107.icoop.area.maps;
 
-import ch.epfl.cs107.icoop.actor.Door;
-import ch.epfl.cs107.icoop.actor.ElementalEntity;
-import ch.epfl.cs107.icoop.actor.ICoopPlayer;
-import ch.epfl.cs107.icoop.actor.Orb;
+import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
@@ -21,6 +18,8 @@ public final class OrbWay extends ICoopArea {
     private ICoopPlayer player;
     List<DiscreteCoordinates> doorOtherCell1;
     List<DiscreteCoordinates> doorOtherCell2;
+    private PressurePlate pressurePlate1;
+    private PressurePlate pressurePlate2;
     /**
      * @return the player's spawn position in the area
      */
@@ -41,11 +40,38 @@ public final class OrbWay extends ICoopArea {
         registerActor(new Orb(this, Orientation.UP, new DiscreteCoordinates(17,12), Orb.OrbType.FIRE));
         registerActor(new Orb(this, Orientation.UP, new DiscreteCoordinates(17,6), Orb.OrbType.WATER));
 
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,10), Logic.TRUE, "fire_wall"));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,11), Logic.TRUE, "fire_wall"));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,12), Logic.TRUE, "fire_wall"));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,13), Logic.TRUE, "fire_wall"));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,14), Logic.TRUE, "fire_wall"));
+
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,4), Logic.TRUE, "water_wall"));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,5), Logic.TRUE, "water_wall"));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,6), Logic.TRUE, "water_wall"));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,7), Logic.TRUE, "water_wall"));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(12,8), Logic.TRUE, "water_wall"));
+
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(7,12), Logic.TRUE, "water_wall"));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(7,6), Logic.TRUE, "fire_wall"));
+
+        registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(8,4)));
+        registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(10,6)));
+        registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(5,13)));
+        registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(10,11)));
+
+
+        pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(5,7));
+        pressurePlate2 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(5,10));
+        registerActor(pressurePlate1);
+        registerActor(pressurePlate2);
+
     }
 
     @Override
     public String getTitle() {
         return "OrbWay";
     }
+
 
 }

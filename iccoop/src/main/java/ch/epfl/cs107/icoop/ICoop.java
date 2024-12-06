@@ -97,6 +97,8 @@ public class ICoop extends AreaGame implements DialogHandler {
             getCurrentArea().begin(getWindow(), getFileSystem());
             playerFire.getHealth().resetHealth();
             playerWater.getHealth().resetHealth();
+            playerWater.setTimerImmune(0);
+            playerFire.setTimerImmune(0);
             playerFire.enterArea(getCurrentArea(), ((ICoopArea) getCurrentArea()).getPlayerSpawnPosition()[0]);
             playerWater.enterArea(getCurrentArea(), ((ICoopArea) getCurrentArea()).getPlayerSpawnPosition()[1]);
             dialogActif = null;

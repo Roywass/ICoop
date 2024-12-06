@@ -13,6 +13,7 @@ import ch.epfl.cs107.play.math.RegionOfInterest;
 import ch.epfl.cs107.play.window.Canvas;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Orb extends ElementalItem implements ICoopInteractionVisitor {
@@ -36,9 +37,7 @@ public class Orb extends ElementalItem implements ICoopInteractionVisitor {
 
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
-        List<DiscreteCoordinates> allCells = new ArrayList<>();
-        allCells.add(getCurrentMainCellCoordinates());
-        return allCells;
+        return Collections.singletonList(getCurrentMainCellCoordinates());
     }
 
     @Override
