@@ -296,14 +296,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     public void clearPressurePlate(){
         thePressurePlate = null;
     }
-
-
-    /**
-     * heals the player
-     */
-    public void strengthen() {
-        hp = 10;
-    }
     private class ICoopPlayerIntercationHandler implements ICoopInteractionVisitor{
 
         @Override

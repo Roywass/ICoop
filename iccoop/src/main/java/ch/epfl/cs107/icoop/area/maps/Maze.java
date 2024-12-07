@@ -12,6 +12,7 @@ import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.window.Keyboard;
 
+import java.util.Arrays;
 import java.util.List;
 
 import java.util.ArrayList;
@@ -20,17 +21,18 @@ import java.util.ArrayList;
  * A specific ICoop area
  */
 public final class Maze extends ICoopArea{
-    List<DiscreteCoordinates> otherCell;
-
-    public Maze() {
-    }
+    private List<DiscreteCoordinates> otherCell;
+    private List<ElementalWall> linkedWallsFire1;
+    private PressurePlate pressurePlate1;
+    private List<ElementalWall> linkedWallsFire2;
+    private PressurePlate pressurePlate2;
 
     /**
      * @return the player's spawn position in the area
      */
     @Override
     public DiscreteCoordinates [] getPlayerSpawnPosition() {
-        return new DiscreteCoordinates [] {new DiscreteCoordinates(13,6), new DiscreteCoordinates(14,6)};
+        return new DiscreteCoordinates [] {new DiscreteCoordinates(2,39), new DiscreteCoordinates(3,39)};
     }
 
     @Override
@@ -38,6 +40,39 @@ public final class Maze extends ICoopArea{
 
         registerActor(new Background(this));
         registerActor(new Foreground(this));
+        registerActor(new Explosives(this, Orientation.DOWN, new DiscreteCoordinates(6,25)));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(4,35),Logic.TRUE, "water_wall" ));
+        registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(4,36),Logic.TRUE, "water_wall" ));
+        registerActor(new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(5,24),Logic.TRUE, "water_wall" ));
+        registerActor(new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(6,24),Logic.TRUE, "water_wall" ));
+        registerActor(new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(8,4),Logic.TRUE, "water_wall" ));
+
+        registerActor(new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(2,34),Logic.TRUE, "fire_wall" ));
+        registerActor(new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(3,34),Logic.TRUE, "fire_wall" ));
+        registerActor(new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(13,4),Logic.TRUE, "fire_wall" ));
+
+        registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(15,18)));
+        registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(16,19)));
+        registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(14,19)));
+        registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(14,17)));
+
+
+
+        ElementalWall w1F = new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(6,35), Logic.TRUE, "fire_wall");
+        ElementalWall w2F = new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(6,36), Logic.TRUE, "fire_wall");
+
+        registerActor(w1F);
+        registerActor(w2F);
+        linkedWallsFire1 = Arrays.asList(w1F, w2F);
+        pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(6,33), linkedWallsFire1);
+        registerActor(pressurePlate1);
+
+        ElementalWall w3F = new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(8,21), Logic.TRUE, "fire_wall");
+        linkedWallsFire2 = Arrays.asList(w3F);
+        registerActor(w3F);
+        pressurePlate2 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(9,25), linkedWallsFire2);
+        registerActor(pressurePlate2);
+
     }
 
     @Override

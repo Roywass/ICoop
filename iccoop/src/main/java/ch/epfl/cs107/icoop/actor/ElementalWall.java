@@ -61,6 +61,9 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
         if(playerICoop == null){
             return true;
         }
+        else if(logic.isOff()){
+            return false;
+        }
         else return !playerICoop.getElement().equals(this.getElement());
 
     }

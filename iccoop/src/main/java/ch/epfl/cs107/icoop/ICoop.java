@@ -3,6 +3,7 @@ package ch.epfl.cs107.icoop;
 
 import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
+import ch.epfl.cs107.icoop.area.maps.Maze;
 import ch.epfl.cs107.icoop.area.maps.OrbWay;
 import ch.epfl.cs107.icoop.area.maps.Spawn;
 import ch.epfl.cs107.icoop.handler.DialogHandler;
@@ -40,6 +41,7 @@ public class ICoop extends AreaGame implements DialogHandler {
     private void createAreas() {
         addArea(new Spawn(this));
         addArea(new OrbWay());
+        addArea(new Maze());
     }
 
     /**
@@ -205,6 +207,8 @@ public class ICoop extends AreaGame implements DialogHandler {
         playerFire.clearInDoor();
         playerWater.clearPassedDoor();
         playerWater.clearInDoor();
+        centerOfMass = new CenterOfMass(playerFire, playerWater);
+        centerOfMass.centerCamera(getCurrentArea());
     }
 
     @Override
