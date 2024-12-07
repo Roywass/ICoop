@@ -35,6 +35,10 @@ public class Door extends AreaEntity implements ICoopInteractionVisitor {
         return allCells;
     }
 
+    public String getDestination() {
+        return this.destination;
+    }
+
     @Override
     public boolean takeCellSpace() {
         return false;

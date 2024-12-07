@@ -24,7 +24,8 @@ import java.util.ArrayList;
 public final class Spawn extends ICoopArea{
     private ICoopPlayer player;
     private DialogHandler dialog ;
-    List<DiscreteCoordinates> otherCell;
+    List<DiscreteCoordinates> otherCell1;
+    List<DiscreteCoordinates> otherCell2;
 
     public Spawn(DialogHandler dialog) {
         this.dialog = dialog;
@@ -43,9 +44,12 @@ public final class Spawn extends ICoopArea{
 
         registerActor(new Background(this));
         registerActor(new Foreground(this));
-        otherCell = List.of(new DiscreteCoordinates(19, 16));
-        DiscreteCoordinates [] coords = {new DiscreteCoordinates(1,12), new DiscreteCoordinates(1,5)};
-        registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(19, 15), "OrbWay", Logic.TRUE, coords , otherCell));
+        otherCell1 = List.of(new DiscreteCoordinates(19, 16));
+        DiscreteCoordinates [] coords1 = {new DiscreteCoordinates(1,12), new DiscreteCoordinates(1,5)};
+        registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(19, 15), "OrbWay", Logic.TRUE, coords1 , otherCell1));
+        otherCell2 = List.of(new DiscreteCoordinates(5,0));
+        DiscreteCoordinates [] coords2 = {new DiscreteCoordinates(2,39), new DiscreteCoordinates(3,39)};
+        registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(4,0), "Maze", Logic.TRUE, coords2 , otherCell2));
         registerActor(new Rock(this, Orientation.DOWN, new DiscreteCoordinates(10,10)));
         registerActor(new Explosives(this, Orientation.UP, new DiscreteCoordinates(11,10)));
         registerActor(new Explosives(this, Orientation.DOWN, new DiscreteCoordinates(12,10)));

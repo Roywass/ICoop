@@ -7,6 +7,7 @@ import ch.epfl.cs107.icoop.area.maps.OrbWay;
 import ch.epfl.cs107.icoop.area.maps.Spawn;
 import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.play.areagame.AreaGame;
+import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -29,6 +30,7 @@ public class ICoop extends AreaGame implements DialogHandler {
     private Explosives explosives;
     private Dialog dialogActif= null;
     private boolean verif = true;
+    private Door door;
 
 
     /**
@@ -65,9 +67,9 @@ public class ICoop extends AreaGame implements DialogHandler {
     public void update(float deltaTime) {
         if(playerWater.getInDoor() || playerFire.getInDoor()) {
             if(playerWater.getInDoor()) {
-                switchArea(playerWater.getPassedDoor().getCoordinates());
+                changeArea(playerWater.getPassedDoor(), playerWater.getPassedDoor().getCoordinates());
             } else if (playerFire.getInDoor()) {
-                switchArea(playerFire.getPassedDoor().getCoordinates());
+                changeArea(playerFire.getPassedDoor(), playerFire.getPassedDoor().getCoordinates());
             }
         }
         if(playerFire.getbombIsActivated() || playerWater.getbombIsActivated()) {
@@ -193,11 +195,10 @@ public class ICoop extends AreaGame implements DialogHandler {
      * switches from one area to the other
      * the player is healed when moving to a new area
      */
-    private void switchArea(DiscreteCoordinates [] position) {
+    private void changeArea(Door door, DiscreteCoordinates [] position) {
         playerFire.leaveArea();
         playerWater.leaveArea();
-        areaIndex = (areaIndex == 0) ? 1 : 0;
-        ICoopArea currentArea = (ICoopArea) setCurrentArea(areas[areaIndex], false);
+        ICoopArea currentArea = (ICoopArea) setCurrentArea(door.getDestination(), false);
         playerFire.enterArea(currentArea, position[0]);
         playerWater.enterArea(currentArea, position[1]);
         playerFire.clearPassedDoor();
