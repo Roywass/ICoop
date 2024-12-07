@@ -67,9 +67,9 @@ public class ICoop extends AreaGame implements DialogHandler {
     public void update(float deltaTime) {
         if(playerWater.getInDoor() || playerFire.getInDoor()) {
             if(playerWater.getInDoor()) {
-                changeArea(playerWater.getPassedDoor(), playerWater.getPassedDoor().getCoordinates());
+                changeArea(playerWater.getPassedDoor());
             } else if (playerFire.getInDoor()) {
-                changeArea(playerFire.getPassedDoor(), playerFire.getPassedDoor().getCoordinates());
+                changeArea(playerFire.getPassedDoor());
             }
         }
         if(playerFire.getbombIsActivated() || playerWater.getbombIsActivated()) {
@@ -195,12 +195,12 @@ public class ICoop extends AreaGame implements DialogHandler {
      * switches from one area to the other
      * the player is healed when moving to a new area
      */
-    private void changeArea(Door door, DiscreteCoordinates [] position) {
+    private void changeArea(Door door) {
         playerFire.leaveArea();
         playerWater.leaveArea();
         ICoopArea currentArea = (ICoopArea) setCurrentArea(door.getDestination(), false);
-        playerFire.enterArea(currentArea, position[0]);
-        playerWater.enterArea(currentArea, position[1]);
+        playerFire.enterArea(currentArea, door.getCoordinates()[0]);
+        playerWater.enterArea(currentArea, door.getCoordinates()[1]);
         playerFire.clearPassedDoor();
         playerFire.clearInDoor();
         playerWater.clearPassedDoor();
