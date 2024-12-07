@@ -18,11 +18,13 @@ import java.util.List;
 public class PressurePlate extends AreaEntity implements ICoopInteractionVisitor {
     private RPGSprite sprite;
     private Logic active;
+    private List<ElementalWall> linkedWalls;
 
-    public PressurePlate(Area area, Orientation orientation, DiscreteCoordinates position) {
+    public PressurePlate(Area area, Orientation orientation, DiscreteCoordinates position, List<ElementalWall> linkedWalls) {
         super(area, orientation, position);
         sprite = new RPGSprite("GroundPlateOff",1.f, 1.f, this);
         active = Logic.TRUE;
+        this.linkedWalls = linkedWalls;
     }
 
     @Override
@@ -59,5 +61,16 @@ public class PressurePlate extends AreaEntity implements ICoopInteractionVisitor
     }
     public Logic getActive() {
         return active;
+    }
+
+    public void desactivateWalls() {
+        for(ElementalWall wall : linkedWalls) {
+            wall.setLogic(Logic.FALSE);
+        }
+    }
+    public void activateWalls() {
+        for(ElementalWall wall : linkedWalls) {
+            wall.setLogic(Logic.TRUE);
+        }
     }
 }

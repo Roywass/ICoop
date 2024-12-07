@@ -115,7 +115,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
             if(!takeCellSpace() && player.getCurrentCells().equals(getCurrentCells()) && logic.isOn()) {
-                if(!playerICoop.getIsImmune() && !playerICoop.getOrbCollected() && player.getPressurePlate().getActive().isOn()) {
+                if(!playerICoop.getIsImmune() && !playerICoop.getOrbCollected()) {
                     playerICoop.getHealth().decrease(1);
                     playerICoop.setIsImmune(true);
                 }

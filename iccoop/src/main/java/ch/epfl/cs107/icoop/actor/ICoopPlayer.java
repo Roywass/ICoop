@@ -53,7 +53,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private Orb orbInteraction;
     private DialogHandler dialog;
     private boolean orbCollected = false;
-    private PressurePlate onPressurePlate;
+    private boolean onPressurePlate;
+    private PressurePlate thePressurePlate;
 
     /**
      * @param owner (Area) area to which the player belong
@@ -282,8 +283,18 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     public void clearBombActivated(){bombActivated = null;}
 
     public boolean getOrbCollected(){return orbCollected;}
+
     public PressurePlate getPressurePlate(){
-        return null;
+        return thePressurePlate;
+    }
+    public boolean getOnPressurePlate(){
+        return onPressurePlate;
+    }
+    public void clearOnPressurePlate(){
+        onPressurePlate = false;
+    }
+    public void clearPressurePlate(){
+        thePressurePlate = null;
     }
 
 
@@ -327,8 +338,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(PressurePlate pressurePlate, boolean isCellInteraction) {
-            onPressurePlate = pressurePlate;
-            System.out.println("a");
+            thePressurePlate = pressurePlate;
+            onPressurePlate = true;
 
         }
     }

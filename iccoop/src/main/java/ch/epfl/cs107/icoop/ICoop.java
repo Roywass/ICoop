@@ -105,6 +105,38 @@ public class ICoop extends AreaGame implements DialogHandler {
 
         }
 
+        if(playerFire.getOnPressurePlate()) {
+            playerFire.getPressurePlate().desactivateWalls();
+        }
+        else if (playerWater.getOnPressurePlate()) {
+            playerWater.getPressurePlate().desactivateWalls();
+        }
+        else{
+            if(playerWater.getPressurePlate() != null){
+                playerWater.getPressurePlate().activateWalls();
+                System.out.println("wa");
+                playerWater.clearPressurePlate();
+                if(playerFire.getPressurePlate() != null){
+                    System.out.println("wab");
+                    playerFire.getPressurePlate().activateWalls();
+                    playerFire.clearPressurePlate();
+                }
+
+            }
+            else if (playerFire.getPressurePlate() != null) {
+                playerFire.getPressurePlate().activateWalls();
+                System.out.println("was");
+                playerFire.clearPressurePlate();
+                if(playerWater.getPressurePlate() != null){
+                    playerWater.getPressurePlate().activateWalls();
+                    System.out.println("wassse");
+                    playerWater.clearPressurePlate();
+                }
+            }
+        }
+        playerWater.clearOnPressurePlate();
+        playerFire.clearOnPressurePlate();
+
         Vector position_playerA = playerFire.getPosition();
         Vector position_playerB = playerWater.getPosition();
         float distance = (position_playerA.sub(position_playerB)).getLength();
