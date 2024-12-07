@@ -105,33 +105,35 @@ public class ICoop extends AreaGame implements DialogHandler {
 
         }
 
-        if(playerFire.getOnPressurePlate()) {
-            playerFire.getPressurePlate().desactivateWalls();
-        }
-        else if (playerWater.getOnPressurePlate()) {
-            playerWater.getPressurePlate().desactivateWalls();
-        }
-        else{
-            if(playerWater.getPressurePlate() != null){
-                playerWater.getPressurePlate().activateWalls();
-                System.out.println("wa");
-                playerWater.clearPressurePlate();
-                if(playerFire.getPressurePlate() != null){
-                    System.out.println("wab");
-                    playerFire.getPressurePlate().activateWalls();
-                    playerFire.clearPressurePlate();
-                }
-
+        if(playerFire.getOnPressurePlate() || playerWater.getOnPressurePlate()) {
+            if(playerFire.getOnPressurePlate() && playerWater.getOnPressurePlate()){
+                playerFire.getPressurePlate().desactivateWalls();
+                playerWater.getPressurePlate().desactivateWalls();
             }
-            else if (playerFire.getPressurePlate() != null) {
-                playerFire.getPressurePlate().activateWalls();
-                System.out.println("was");
-                playerFire.clearPressurePlate();
+
+            else if(playerFire.getOnPressurePlate() && !playerWater.getOnPressurePlate()) {
+                playerFire.getPressurePlate().desactivateWalls();
                 if(playerWater.getPressurePlate() != null){
                     playerWater.getPressurePlate().activateWalls();
-                    System.out.println("wassse");
-                    playerWater.clearPressurePlate();
                 }
+            }
+            else if(playerWater.getOnPressurePlate() && !playerFire.getOnPressurePlate()) {
+                playerWater.getPressurePlate().desactivateWalls();
+                if(playerFire.getPressurePlate() != null){
+                    playerFire.getPressurePlate().activateWalls();
+                }
+            }
+        }
+        else{
+            if(playerFire.getPressurePlate() != null && playerWater.getPressurePlate() != null){
+                playerWater.getPressurePlate().activateWalls();
+                playerFire.getPressurePlate().activateWalls();
+            }
+            else if(playerFire.getPressurePlate() != null){
+                playerFire.getPressurePlate().activateWalls();
+            }
+            else if (playerWater.getPressurePlate() != null) {
+                playerWater.getPressurePlate().activateWalls();
             }
         }
         playerWater.clearOnPressurePlate();

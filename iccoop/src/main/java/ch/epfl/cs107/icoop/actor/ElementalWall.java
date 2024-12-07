@@ -6,7 +6,6 @@ import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.engine.actor.Entity;
 import ch.epfl.cs107.play.engine.actor.RPGSprite;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -62,12 +61,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
         if(playerICoop == null){
             return true;
         }
-        else if(playerICoop.getElement().equals(this.getElement())){
-            return false;
-        }
-        else{
-            return true;
-        }
+        else return !playerICoop.getElement().equals(this.getElement());
 
     }
     @Override
