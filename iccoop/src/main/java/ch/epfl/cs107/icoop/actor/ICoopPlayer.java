@@ -3,11 +3,14 @@ package ch.epfl.cs107.icoop.actor;
 import ch.epfl.cs107.icoop.KeyBindings;
 import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
+import ch.epfl.cs107.icoop.handler.ICoopInventory;
+import ch.epfl.cs107.icoop.handler.ICoopItem;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Entity;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -55,6 +58,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private boolean orbCollected = false;
     private boolean onPressurePlate;
     private PressurePlate thePressurePlate;
+    private ICoopInventory inventory = new ICoopInventory("inventory");
+    private ICoopItem currentItem;
+    private ICoopItem [] inventoryList = {ICoopItem.SWORD, ICoopItem.EXPLOSIVES};
+    private int pocketNumber;
 
     /**
      * @param owner (Area) area to which the player belong
@@ -81,6 +88,9 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         this.handler = new ICoopPlayerIntercationHandler();
         health = new Health(this , Transform.I.translated(0, 1.75f), MAX_LIFE ,
                 true);
+        this.inventory.addPocketItem(ICoopItem.EXPLOSIVES, 3);
+        this.inventory.addPocketItem(ICoopItem.SWORD, 1);
+        this.currentItem = inventoryList[pocketNumber];
     }
 
     /**
@@ -93,6 +103,23 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         Keyboard keyboard = getOwnerArea().getKeyboard();
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
 
+        if(useitem){
+            switch (currentItem){
+                case EXPLOSIVES :
+                    //if(getFieldOfViewCells().contains(bombActivated))
+                    inventory.removePocketItem(ICoopItem.EXPLOSIVES, 1);
+                    if(inventory.contains(ICoopItem.EXPLOSIVES)){
+                        getOwnerArea().registerActor(new Explosives(getOwnerArea(), Orientation.DOWN, this.getFieldOfViewCells().get(0)));
+                    }
+            }
+        }
+        if(keyboard.get(playerKeyBindings.switchItem()).isPressed()){
+            pocketNumber +=1;
+            if(pocketNumber >= inventoryList.length){
+                pocketNumber = 0;
+            }
+            currentItem = inventoryList[pocketNumber];
+        }
         moveIfPressed(Orientation.LEFT, keyboard.get(playerKeyBindings.left()));
         moveIfPressed(Orientation.UP, keyboard.get(playerKeyBindings.up()));
         moveIfPressed(Orientation.RIGHT, keyboard.get(playerKeyBindings.right()));

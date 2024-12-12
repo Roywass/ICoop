@@ -96,7 +96,6 @@ public final class ICoopBehavior extends AreaBehavior {
                     else{return false;}
                     }
                 else if(interactable.takeCellSpace()) {
-                    System.out.println("bite");
                     return false;
                 }
             }
