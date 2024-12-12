@@ -2,6 +2,7 @@ package ch.epfl.cs107.icoop.area;
 
 import ch.epfl.cs107.icoop.actor.Door;
 import ch.epfl.cs107.icoop.actor.ElementalWall;
+import ch.epfl.cs107.icoop.actor.ICoopPlayer;
 import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
@@ -87,7 +88,15 @@ public final class ICoopBehavior extends AreaBehavior {
         @Override
         protected boolean canEnter(Interactable entity) {
             for( Interactable interactable : entities) {
-                if (interactable.takeCellSpace()) {
+                if(interactable instanceof ElementalWall && entity instanceof ICoopPlayer ) {
+                    if(((ElementalWall) interactable).getLogic().isOff()){return true;}
+                    else if(((ElementalWall) interactable).getElement().equals(((ICoopPlayer) entity).getElement())){
+                            return true;
+                        }
+                    else{return false;}
+                    }
+                else if(interactable.takeCellSpace()) {
+                    System.out.println("bite");
                     return false;
                 }
             }

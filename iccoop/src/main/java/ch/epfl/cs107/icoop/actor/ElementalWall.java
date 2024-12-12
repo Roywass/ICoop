@@ -45,6 +45,9 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
     public void setLogic(Logic logic) {
         this.logic = logic;
     }
+    public Logic getLogic() {
+        return logic;
+    }
 
     @Override
     public Element getElement() {
@@ -74,10 +77,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
     @Override
     public List<DiscreteCoordinates> getFieldOfViewCells() {
         List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.UP.toVector()));
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.DOWN.toVector()));
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.LEFT.toVector()));
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.RIGHT.toVector()));
+
         return fieldOfView;
     }
     @Override
@@ -111,7 +111,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
-            if(!takeCellSpace() && player.getCurrentCells().equals(getCurrentCells()) && logic.isOn()) {
+            if(logic.isOn()) {
                 if(!playerICoop.getIsImmune() && !playerICoop.getOrbCollected()) {
                     playerICoop.getHealth().decrease(1);
                     playerICoop.setIsImmune(true);
