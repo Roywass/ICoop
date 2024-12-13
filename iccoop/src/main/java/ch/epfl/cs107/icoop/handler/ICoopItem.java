@@ -5,11 +5,11 @@ import ch.epfl.cs107.play.areagame.handler.InventoryItem;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 
 public enum ICoopItem implements InventoryItem {
-    SWORD("épee", 0, "sword.icon"),
-    FIREKEY("clé rouge", 0, "key_red"),
-    WATERKEY("clé bleu", 0,"key_blue"),
-    FIRESTAFF("baton de feu", 0,"staff_fire.icon"),
-    WATERSTAFF("baton d'eau", 0, "staff_water.icon"),
+    SWORD("épee", 0, "icoop/sword.icon"),
+    FIREKEY("clé rouge", 0, "icoop/key_red"),
+    WATERKEY("clé bleu", 0,"icoop/key_blue"),
+    FIRESTAFF("baton de feu", 0,"ico    op/staff_fire.icon"),
+    WATERSTAFF("baton d'eau", 0, "icoop/staff_water.icon"),
     EXPLOSIVES("explosif", 0, "icoop/explosive");
 
 

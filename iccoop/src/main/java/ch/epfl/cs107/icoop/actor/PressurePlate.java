@@ -13,14 +13,14 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.Collections;
 import java.util.List;
 
-public class PressurePlate extends AreaEntity implements ICoopInteractionVisitor {
+public class PressurePlate extends AreaEntity implements ICoopInteractionVisitor, Logic {
     private RPGSprite sprite;
-    private List<ElementalWall> linkedWalls;
+    private Logic logic;
 
-    public PressurePlate(Area area, Orientation orientation, DiscreteCoordinates position, List<ElementalWall> linkedWalls) {
+    public PressurePlate(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
         sprite = new RPGSprite("GroundPlateOff",1.f, 1.f, this);
-        this.linkedWalls = linkedWalls;
+        this.logic = Logic.TRUE;
     }
 
     @Override
@@ -53,13 +53,21 @@ public class PressurePlate extends AreaEntity implements ICoopInteractionVisitor
     }
 
     public void desactivateWalls() {
-        for(ElementalWall wall : linkedWalls) {
-            wall.setLogic(Logic.FALSE);
-        }
+        this.logic = Logic.FALSE;
     }
     public void activateWalls() {
-        for(ElementalWall wall : linkedWalls) {
-            wall.setLogic(Logic.TRUE);
-        }
+        this.logic = Logic.TRUE;
+    }
+    public Logic getLogic() {
+        return logic;
+    }
+
+    @Override
+    public boolean isOn() {
+        return logic.isOn();
+    }
+    @Override
+    public boolean isOff() {
+        return logic.isOff();
     }
 }

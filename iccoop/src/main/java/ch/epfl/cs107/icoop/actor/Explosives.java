@@ -11,6 +11,7 @@ import ch.epfl.cs107.play.engine.actor.Animation;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.icoop.actor.ICoopPlayer;
 import ch.epfl.cs107.play.window.Keyboard;
@@ -122,15 +123,15 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
         if((isActivated)) {
             timer -= deltaTime;
             animation.update(deltaTime);
-            if(timer <= 0) {
+            if(timer <= 0 && !hasExploded) {
                 animation = animationExplosion;
-                isActivated = false;
-                hasExploded = true;
                 timer2 -= deltaTime;
-
-
             }
             animation.update(deltaTime);
+        }
+        if(timer2 <= 0) {
+            this.leaveArea();
+            hasExploded = true;
         }
         super.update(deltaTime);
     }
@@ -164,6 +165,23 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
                 brokenRock.leaveArea();
             }
         }
+
+        @Override
+        public void interactWith(Explosives explosives, boolean isCellInteraction) {
+            if(hasExploded){
+                explosives.isActivated();
+            }
+
+        }
+
+        @Override
+        public void interactWith(ElementalWall wall, boolean isCellInteraction) {
+            if(hasExploded){
+                wall.leaveArea();
+
+            }
+        }
+
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             if(hasExploded) {

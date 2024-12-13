@@ -41,6 +41,7 @@ public final class Maze extends ICoopArea{
         registerActor(new Background(this));
         registerActor(new Foreground(this));
         registerActor(new Explosives(this, Orientation.DOWN, new DiscreteCoordinates(6,25)));
+
         registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(4,35),Logic.TRUE, "water_wall" ));
         registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(4,36),Logic.TRUE, "water_wall" ));
         registerActor(new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(5,24),Logic.TRUE, "water_wall" ));
@@ -57,21 +58,20 @@ public final class Maze extends ICoopArea{
         registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(14,17)));
 
 
+        pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(6,33));
+        registerActor(pressurePlate1);
 
-        ElementalWall w1F = new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(6,35), Logic.TRUE, "fire_wall");
-        ElementalWall w2F = new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(6,36), Logic.TRUE, "fire_wall");
+        ElementalWall w1F = new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(6,35), pressurePlate1, "fire_wall");
+        ElementalWall w2F = new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(6,36), pressurePlate1, "fire_wall");
 
         registerActor(w1F);
         registerActor(w2F);
-        linkedWallsFire1 = Arrays.asList(w1F, w2F);
-        pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(6,33), linkedWallsFire1);
-        registerActor(pressurePlate1);
 
-        ElementalWall w3F = new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(8,21), Logic.TRUE, "fire_wall");
-        linkedWallsFire2 = Arrays.asList(w3F);
-        registerActor(w3F);
-        pressurePlate2 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(9,25), linkedWallsFire2);
+        pressurePlate2 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(9,25));
         registerActor(pressurePlate2);
+        ElementalWall w3F = new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(8,21), pressurePlate2, "fire_wall");
+        registerActor(w3F);
+
 
     }
 

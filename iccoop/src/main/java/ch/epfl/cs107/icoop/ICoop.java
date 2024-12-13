@@ -74,24 +74,6 @@ public class ICoop extends AreaGame implements DialogHandler {
                 changeArea(playerFire.getPassedDoor());
             }
         }
-        if(playerFire.getbombIsActivated() || playerWater.getbombIsActivated()) {
-            if(playerFire.getbombIsActivated()) {
-                explosives = playerFire.getBombActivated();
-                explosives.isActivated();
-            }
-            if(playerWater.getbombIsActivated()) {
-                explosives = playerWater.getBombActivated();
-                explosives.isActivated();
-            }
-            if(explosives.getTimer2() <= 0){
-                explosives.leaveArea();
-                explosives.clearBrokenRock();
-                playerFire.clearBombActivated();
-                playerWater.clearBombActivated();
-                playerWater.clearBombIsActivated();
-                playerFire.clearBombIsActivated();
-            }
-        }
         Keyboard keyboard = getCurrentArea().getKeyboard();
         if(keyboard.get(KeyBindings.RESET_GAME).isPressed()){
             begin(getWindow(), getFileSystem());
@@ -140,6 +122,7 @@ public class ICoop extends AreaGame implements DialogHandler {
                 playerWater.getPressurePlate().activateWalls();
             }
         }
+
         playerWater.clearOnPressurePlate();
         playerFire.clearOnPressurePlate();
 

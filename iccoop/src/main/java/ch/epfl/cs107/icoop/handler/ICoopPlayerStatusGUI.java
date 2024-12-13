@@ -25,6 +25,7 @@ public class ICoopPlayerStatusGUI implements Graphics {
     @Override
     public void draw(Canvas canvas) {
         // Compute width, height and anchor
+        String spriteName = player.getCurrentItem().getSpriteName();
         float width = canvas.getTransform().getX().getX();
         float height = canvas.getTransform().getY().getY();
 
@@ -39,5 +40,9 @@ public class ICoopPlayerStatusGUI implements Graphics {
         //Draw selected gear
         ImageGraphics gearDisplay = new ImageGraphics(ResourcePath.getSprite("icoop/gearDisplay"), 1.5f, 1.5f, new RegionOfInterest(0, 0, 32, 32), anchor.add(new Vector(0, height - 1.75f)), 1, DEPTH);
         gearDisplay.draw(canvas);
+        ImageGraphics graphics =  new ImageGraphics(ResourcePath.getSprite(spriteName), 0.5f,
+                0.5f, new RegionOfInterest(0, 0, 16, 16), anchor.add(new
+                Vector (0.5f, height - 1.25f)), 1, DEPTH);
+        graphics.draw(canvas);
     }
 }

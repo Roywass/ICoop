@@ -25,8 +25,6 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
     private String spriteName;
     private ICoopPlayer playerICoop;
 
-
-
     public ElementalWall(Area area, Orientation orientation, DiscreteCoordinates position, Logic logic, String spriteName) {
         super(area, orientation, position);
         this.logic = logic;
@@ -44,6 +42,9 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
 
     public void setLogic(Logic logic) {
         this.logic = logic;
+    }
+    public void leaveArea(){
+        getOwnerArea().unregisterActor(this);
     }
     public Logic getLogic() {
         return logic;
@@ -70,6 +71,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
         else return !playerICoop.getElement().equals(this.getElement());
 
     }
+
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
         return Collections.singletonList(getCurrentMainCellCoordinates());
@@ -90,7 +92,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
     }
     @Override
     public boolean isViewInteractable() {
-        return false;
+        return true;
     }
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
@@ -102,7 +104,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
     }
     @Override
     public boolean wantsViewInteraction() {
-        return true;
+        return false;
     }
 
 
