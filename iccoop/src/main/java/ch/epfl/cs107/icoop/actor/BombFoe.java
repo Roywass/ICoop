@@ -34,11 +34,19 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
     private OrientedAnimation animationProtecting;
     private final static int ANIMATION_DURATION = 24;
     private boolean active = false;
-    private boolean protecting = true;
+    private boolean protecting = false;
     private BombFoeIntercationHandler handler;
     private ICoopPlayer playerICoop;
     private Vector vector;
     private Orientation orientation = Orientation.DOWN;
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public boolean protecting() {
+        return protecting;
+    }
 
     public BombFoe(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation,position);
@@ -52,24 +60,17 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
         final Vector anchor = new Vector(-0.5f, 0);
         final Orientation[] orders = {Orientation.DOWN , Orientation.RIGHT , Orientation.UP, Orientation.LEFT};
 
-
         animation = new OrientedAnimation("icoop/bombFoe", ANIMATION_DURATION / 3, this, anchor, orders, 4, 2, 2, 32, 32, true);
 
         animationProtecting = new OrientedAnimation("icoop/bombFoe.protecting", ANIMATION_DURATION/3, this , anchor , orders , 4, 2, 2, 32, 32, false);
     }
 
-    public boolean isActive() {
-        return active;
-    }
-
-    public boolean protecting() {
-        return protecting;
-    }
 
     @Override
     public void update(float deltaTime) {
         timer -= deltaTime;
-        if(timer <= 0)  { //&& pas d'imunité
+
+        if(timer <= 0 && !getIsImmune())  {
             if(!isActive()) {
                 speedFactor = 2;
                 moveRandom();
@@ -77,21 +78,26 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
             }
             else if (isActive() && !protecting()) {
                 speedFactor = 6;
-                moveCible();
                 if(distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= Math.pow(3, 6)) {
-                    Explosives explosives = new Explosives(getOwnerArea(), Orientation.UP, getCurrentMainCellCoordinates());
-                    getOwnerArea().registerActor(explosives);
-                    explosives.isActivated();
-                    protecting = true;
+                    Explosives explosives = new Explosives(getOwnerArea(), Orientation.UP, getFieldOfViewCells().get(0));
+
+                    if(getOwnerArea().canEnterAreaCells(explosives, getFieldOfViewCells())){
+                        protecting = true;
+                        animation = animationProtecting;
+                        getOwnerArea().registerActor(explosives);
+                        explosives.isActivated();
+                    }
+                }
+                else {
+                    moveCible();
                 }
             }
             else if (isActive() && protecting()) {
-                speedFactor = 1;
-                moveRandom();
                 timer  = RandomGenerator.getInstance().nextInt(120 - 72 + 1) + 72;
                 active = false;
             }
         }
+        animation.update(deltaTime);
         super.update(deltaTime);
     }
 
@@ -100,6 +106,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
 
         if (randDouble < 0.4) {
             int randomInt = RandomGenerator.getInstance().nextInt(4);
+            System.out.println(randomInt);
 
             switch (randomInt) {
                 case 0:
@@ -147,11 +154,18 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
         timer = RandomGenerator.getInstance().nextInt(24);
     }
 
+    public void setIsImmune(boolean immune){
+        isImmune = immune;
+        if(immune){
+            timerImmune = 24;
+        }
+    }
+
     @Override
     public void draw(Canvas canvas) {
-        if(protecting()) {
-            animationProtecting.draw(canvas);
-        } else {
+        if(timerImmune >= 0 && timerImmune % 6 == 0 ){
+            animation.draw(canvas);
+        } else if (timerImmune <= 0) {
             animation.draw(canvas);
         }
         super.draw(canvas);
@@ -216,9 +230,13 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
+            if(playerICoop != null && !protecting() || !isActive()) {
+                active = true;
+                protecting = false;
+            }
+
             playerICoop = player;
-            active = true;
-            protecting = false;
+
         }
     }
 }

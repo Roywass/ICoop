@@ -20,4 +20,7 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
     default void interactWith(ElementalWall wall, boolean isCellInteraction){}
     default void interactWith(Heart heart, boolean isCellInteraction){}
     default void interactWith(PressurePlate pressurePlate, boolean isCellInteraction){}
+    default void interactWith(Fire fire, boolean isCellInteraction){}
+    default void interactWith(HellSkull hellSkull, boolean isCellInteraction){}
+    default void interactWith(BombFoe bombFoe, boolean isCellInteraction){}
 }

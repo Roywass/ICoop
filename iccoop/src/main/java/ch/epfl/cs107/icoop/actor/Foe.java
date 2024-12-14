@@ -9,6 +9,7 @@ import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.Animation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.window.Canvas;
 
@@ -19,10 +20,12 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
 
     private float hp;
     private Health health;
-    private final static int MAX_LIFE = 2;
+    private final static int MAX_LIFE = 4;
     private Animation animation;
     private Animation animationDead;
     private final static int ANIMATION_DURATION = 12;
+    protected int timerImmune = -1;
+    protected boolean isImmune = false;
 
 
     public Foe(Area area, Orientation orientation, DiscreteCoordinates position) {
@@ -31,6 +34,8 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
 
         animationDead = new Animation("icoop/vanish", 7, 2, 2, this , 32, 32, new
                 Vector(-0.5f, 0f), ANIMATION_DURATION/7, false);
+
+        health = new Health(this , Transform.I.translated(0, 1.75f), MAX_LIFE , false);
     }
 
     @Override
@@ -39,6 +44,16 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
             animation = animationDead;
             this.leaveArea();
         }
+
+        timerImmune -= deltaTime;
+        if(timerImmune <= 0){
+            setIsImmune(false);
+        }
+
+        if(health.isOff()){
+            leaveArea();
+        }
+
         super.update(deltaTime);
     }
 
@@ -48,7 +63,28 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
 
     @Override
     public void draw(Canvas canvas) {
+        if(health.isOff()){
+            animationDead.draw(canvas);
+        }
         super.draw(canvas);
+    }
+
+    public void setTimerImmune(int timer){
+        timerImmune = timer;
+    }
+
+    public boolean getIsImmune(){
+        return isImmune;
+    }
+    public void setIsImmune(boolean immune){
+        isImmune = immune;
+        if(immune){
+            timerImmune = 24;
+        }
+    }
+
+    public Health getHealth() {
+        return health;
     }
 
     @Override

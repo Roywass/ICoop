@@ -34,6 +34,8 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
     private ExplosivesIntercationHandler handler;
     private int timer2;
     private ICoopPlayer playerICoop;
+    private HellSkull hellskullICoop;
+    private BombFoe bombFoeICoop;
 
     public Explosives(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
@@ -189,6 +191,28 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
                 if(!playerICoop.getIsImmune()) {
                     playerICoop.getHealth().decrease(2);
                     playerICoop.setIsImmune(true);
+                }
+            }
+        }
+        @Override
+        public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
+            if(hasExploded) {
+                 hellskullICoop = hellSkull;
+                if(!hellskullICoop.getIsImmune()) {
+                    hellskullICoop.getHealth().decrease(2);
+                    hellskullICoop.setIsImmune(true);
+                }
+            }
+        }
+
+        @Override
+        public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
+            if(hasExploded) {
+                bombFoeICoop = bombFoe;
+                if(!bombFoeICoop.getIsImmune() && !bombFoeICoop.protecting()) {
+                    bombFoeICoop.getHealth().decrease(2);
+                    bombFoeICoop.setIsImmune(true);
+
                 }
             }
         }

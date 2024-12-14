@@ -60,7 +60,12 @@ public class HellSkull extends Foe implements ICoopInteractionVisitor, Interacto
 
     @Override
     public void draw(Canvas canvas) {
-        orientedAnimation.draw(canvas);
+        if(timerImmune >= 0 && timerImmune % 6 == 0 ){
+            orientedAnimation.draw(canvas);
+        } else if (timerImmune <= 0) {
+            orientedAnimation.draw(canvas);
+        }
+        super.draw(canvas);
     }
 
     private void fire() {
