@@ -94,6 +94,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         this.inventory.addPocketItem(ICoopItem.SWORD, 1);
         inventoryList.add(ICoopItem.EXPLOSIVES);
         inventoryList.add(ICoopItem.SWORD);
+        inventoryList.add(ICoopItem.FIREKEY);
+        inventoryList.add(ICoopItem.WATERKEY);
+        inventoryList.add(ICoopItem.FIRESTAFF);
+        inventoryList.add(ICoopItem.WATERSTAFF);
         this.currentItem = inventoryList.get(pocketNumber);
         this.playerGui = new ICoopPlayerStatusGUI(this, needFlip);
     }
