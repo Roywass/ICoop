@@ -91,40 +91,6 @@ public class ICoop extends AreaGame implements DialogHandler {
 
         }
 
-        if(playerFire.getOnPressurePlate() || playerWater.getOnPressurePlate()) {
-            if(playerFire.getOnPressurePlate() && playerWater.getOnPressurePlate()){
-                playerFire.getPressurePlate().desactivateWalls();
-                playerWater.getPressurePlate().desactivateWalls();
-            }
-
-            else if(playerFire.getOnPressurePlate() && !playerWater.getOnPressurePlate()) {
-                playerFire.getPressurePlate().desactivateWalls();
-                if(playerWater.getPressurePlate() != null){
-                    playerWater.getPressurePlate().activateWalls();
-                }
-            }
-            else if(playerWater.getOnPressurePlate() && !playerFire.getOnPressurePlate()) {
-                playerWater.getPressurePlate().desactivateWalls();
-                if(playerFire.getPressurePlate() != null){
-                    playerFire.getPressurePlate().activateWalls();
-                }
-            }
-        }
-        else{
-            if(playerFire.getPressurePlate() != null && playerWater.getPressurePlate() != null){
-                playerWater.getPressurePlate().activateWalls();
-                playerFire.getPressurePlate().activateWalls();
-            }
-            else if(playerFire.getPressurePlate() != null){
-                playerFire.getPressurePlate().activateWalls();
-            }
-            else if (playerWater.getPressurePlate() != null) {
-                playerWater.getPressurePlate().activateWalls();
-            }
-        }
-
-        playerWater.clearOnPressurePlate();
-        playerFire.clearOnPressurePlate();
 
         Vector position_playerA = playerFire.getPosition();
         Vector position_playerB = playerWater.getPosition();

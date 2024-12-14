@@ -131,6 +131,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 currentItem = inventoryList.get(pocketNumber);
             }
         }
+
+        if(!onPressurePlate && thePressurePlate != null){
+            thePressurePlate.activateWalls();
+        }
+        clearOnPressurePlate();
+
         moveIfPressed(Orientation.LEFT, keyboard.get(playerKeyBindings.left()));
         moveIfPressed(Orientation.UP, keyboard.get(playerKeyBindings.up()));
         moveIfPressed(Orientation.RIGHT, keyboard.get(playerKeyBindings.right()));
