@@ -72,7 +72,21 @@ public final class Maze extends ICoopArea{
         ElementalWall w3F = new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(8,21), pressurePlate2, "fire_wall");
         registerActor(w3F);
 
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(12,33)));
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(12,31)));
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(12,29)));
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(12,27)));
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(12,25)));
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(10,33)));
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(10,32)));
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(10,30)));
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(10,28)));
+        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(10,26)));
 
+        registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(5,15)));
+        registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(6,17)));
+        registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(10,17)));
+        registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(5,14)));
     }
 
     @Override

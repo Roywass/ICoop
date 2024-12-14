@@ -1,0 +1,115 @@
+package ch.epfl.cs107.icoop.actor;
+
+import ch.epfl.cs107.icoop.area.ICoopBehavior;
+import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
+import ch.epfl.cs107.play.areagame.actor.Interactable;
+import ch.epfl.cs107.play.areagame.actor.Interactor;
+import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Animation;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.random.RandomGenerator;
+import ch.epfl.cs107.play.window.Canvas;
+
+import javax.swing.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Fire extends Projectile implements ICoopInteractionVisitor, Interactor {
+    private Animation animation;
+    private ICoopPlayer playerICoop;
+    private Explosives bombActivated;
+    private FireIntercationHandler handler;
+    private boolean bombIsActivated ;
+
+
+    public Fire(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist) {
+        super(area, orientation, position, speed, maxDist);
+
+        this.handler = new Fire.FireIntercationHandler();
+
+        animation = new Animation("icoop/fire", 7, 1, 1, this , 16, 16, 4, true);
+    }
+
+    @Override
+    public void update(float deltaTime) {
+        super.update(deltaTime);
+    }
+
+    @Override
+    public void draw(Canvas canvas) {
+        animation.draw(canvas);
+        super.draw(canvas);
+    }
+
+    @Override
+    public boolean takeCellSpace() {
+        return false;
+    }
+
+    @Override
+    public void interactWith(Interactable other, boolean isCellInteraction){
+        other.acceptInteraction(handler, isCellInteraction);
+    }
+
+    @Override
+    public boolean isCellInteractable(){
+        return true;
+    }
+    @Override
+    public boolean isViewInteractable(){
+        return false;
+    }
+
+    @Override
+    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
+    }
+
+
+
+    @Override
+    public List<DiscreteCoordinates> getFieldOfViewCells() {
+        List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
+        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.UP.toVector()));
+        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.DOWN.toVector()));
+        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.LEFT.toVector()));
+        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.RIGHT.toVector()));
+        return fieldOfView;
+    }
+
+    @Override
+    public boolean wantsCellInteraction() {
+        return true;
+    }
+
+    @Override
+    public boolean wantsViewInteraction() {
+        return true;
+    }
+
+    private class FireIntercationHandler implements ICoopInteractionVisitor {
+
+        @Override
+        public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
+            playerICoop = player;
+            if(!playerICoop.getIsImmune() && (playerICoop.getElement() != ElementalEntity.Element.FIRE || playerICoop.getElement() == ElementalEntity.Element.FIRE && !playerICoop.getOrbCollected())) {
+                playerICoop.getHealth().decrease(1);
+                playerICoop.setIsImmune(true);
+            }
+        }
+
+        @Override
+        public void interactWith(Explosives explosive, boolean isCellInteraction) {
+            bombActivated = explosive;
+            if(isCellInteractable()) {
+                bombActivated.isActivated();
+
+                if(bombActivated.gethasExploded()) {
+                    bombActivated.leaveArea();
+                }
+            }
+        }
+    }
+}
