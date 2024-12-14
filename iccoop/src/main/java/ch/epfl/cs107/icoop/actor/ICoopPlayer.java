@@ -7,6 +7,7 @@ import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.areagame.handler.InventoryItem;
 import ch.epfl.cs107.play.engine.actor.Entity;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.engine.actor.Sprite;
@@ -37,6 +38,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private float hp;
     private KeyBindings.PlayerKeyBindings playerKeyBindings;
     private boolean useitem;
+    private boolean switchitem;
     private final Element element;
     final Vector anchor = new Vector(0, 0);
     final Orientation[] orders = {Orientation.DOWN, Orientation.RIGHT , Orientation.UP, Orientation.LEFT};
@@ -111,29 +113,30 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         Keyboard keyboard = getOwnerArea().getKeyboard();
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
+        switchitem = keyboard.get(playerKeyBindings.switchItem()).isPressed();
         if(useitem){
             switch (currentItem){
                 case EXPLOSIVES :
-                    inventory.removePocketItem(ICoopItem.EXPLOSIVES, 1);
                     if(inventory.contains(ICoopItem.EXPLOSIVES)){
-                        Explosives explosives = new Explosives(getOwnerArea(), Orientation.DOWN, this.getFieldOfViewCells().get(0));
-                        getOwnerArea().registerActor(explosives);
-                        bombIsActivated = true;
-                        bombActivated = explosives;
-                        bombActivated.isActivated();
+                        if(getOwnerArea().canEnterAreaCells(new Explosives(getOwnerArea(), Orientation.DOWN, this.getFieldOfViewCells().get(0)), getFieldOfViewCells())){
+                            inventory.removePocketItem(ICoopItem.EXPLOSIVES, 1);
+                            Explosives explosives = new Explosives(getOwnerArea(), Orientation.DOWN, this.getFieldOfViewCells().get(0));
+                            getOwnerArea().registerActor(explosives);
+                            bombIsActivated = true;
+                            bombActivated = explosives;
+                            bombActivated.isActivated();
+                        }
+
+
 
                     }
+
             }
+
         }
-        if(keyboard.get(playerKeyBindings.switchItem()).isPressed()){
-            pocketNumber +=1;
-            if(pocketNumber >= inventoryList.size()){
-                pocketNumber = 0;
-            }
-            currentItem = inventoryList.get(pocketNumber);
-            if(inventory.contains(inventoryList.get(pocketNumber))){
-                currentItem = inventoryList.get(pocketNumber);
-            }
+        switchItem();
+        if(!inventory.contains(getCurrentItem())){
+            switchItem();
         }
 
         if(!onPressurePlate && thePressurePlate != null){
@@ -199,7 +202,18 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         return damageType;
     }
 
-
+    public void switchItem(){
+        if(switchitem){
+            pocketNumber +=1;
+            if(pocketNumber >= inventoryList.size()){
+                pocketNumber = 0;
+            }
+            currentItem = inventoryList.get(pocketNumber);
+            if(!inventory.contains(inventoryList.get(pocketNumber))){
+                switchItem();
+            }
+        }
+    }
 
     /**
      * @param canvas target, not null
@@ -387,6 +401,18 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             thePressurePlate = pressurePlate;
             onPressurePlate = true;
             thePressurePlate.desactivateWalls();
+        }
+
+        @Override
+        public void interactWith(Staff staff, boolean isCellInteraction) {
+            staff.leaveArea();
+            if(staff.getElement().equals(Element.FIRE)){
+                inventory.addPocketItem(ICoopItem.FIRESTAFF, 1);
+            }
+            else if(staff.getElement().equals(Element.WATER)){
+                inventory.addPocketItem(ICoopItem.WATERSTAFF, 1);
+            }
+
         }
     }
 }

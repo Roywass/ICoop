@@ -87,6 +87,10 @@ public final class Maze extends ICoopArea{
         registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(6,17)));
         registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(10,17)));
         registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(5,14)));
+
+        registerActor(new Staff(this, Orientation.DOWN, new DiscreteCoordinates(13, 2), ElementalEntity.Element.FIRE));
+        registerActor(new Staff(this, Orientation.DOWN, new DiscreteCoordinates(8, 2), ElementalEntity.Element.WATER));
+
     }
 
     @Override
