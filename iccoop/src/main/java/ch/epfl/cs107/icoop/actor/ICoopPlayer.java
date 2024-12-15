@@ -77,6 +77,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private Staff firestaff;
     private Staff waterstaff;
     private StatePlayer state;
+    private int timerSword =-1;
 
 
     public enum StatePlayer {
@@ -198,6 +199,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 if (currentItem == ICoopItem.SWORD) {
                     damageType = DAMAGE_TYPE.PHYSICAL;
                     setStatePlayer(StatePlayer.SWORD);
+                    setTimerSword();
                     animation = swordAnimation;
                     animation.update(deltaTime);
                 } else if (currentItem == ICoopItem.FIRESTAFF) {
@@ -236,14 +238,20 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         if(timerImmune <= 0){
             setIsImmune(false);
         }
-
-        setStatePlayer(StatePlayer.IDLE);
+        if(timerSword <= 0){
+            setStatePlayer(StatePlayer.IDLE);
+        }
+        timerSword -= deltaTime;
         super.update(deltaTime);
         drawIsImmune = false;
     }
 
     public ICoopItem getCurrentItem(){
         return currentItem;
+    }
+
+    public void setTimerSword(){
+        timerSword = SWORD_ANIMATION_DURATION;
     }
 
     public Element damageToElement(DAMAGE_TYPE damageType){
@@ -347,7 +355,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
     @Override
     public boolean wantsViewInteraction(){
-        return true;
+        if(useitem && state == StatePlayer.SWORD){
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -515,9 +526,9 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
-            if(!hellSkull.getIsImmune() && hellSkull.canTakeDamages(damageType)) {
-                hellSkull.getHealth().decrease(2);
-                hellSkull.setIsImmune(true);
+                if(!hellSkull.getIsImmune() && hellSkull.canTakeDamages(damageType)) {
+                    hellSkull.getHealth().decrease(2);
+                    hellSkull.setIsImmune(true);
             }
         }
     }

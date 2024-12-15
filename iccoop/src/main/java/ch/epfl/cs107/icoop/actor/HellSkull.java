@@ -103,7 +103,7 @@ public class HellSkull extends Foe implements ICoopInteractionVisitor, Interacto
     }
     @Override
     public boolean isViewInteractable(){
-        return false;
+        return true;
     }
 
     @Override
