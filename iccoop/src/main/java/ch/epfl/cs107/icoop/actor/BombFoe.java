@@ -1,6 +1,5 @@
 package ch.epfl.cs107.icoop.actor;
 
-import ch.epfl.cs107.icoop.ICoop;
 import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
@@ -11,119 +10,120 @@ import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.math.random.RandomGenerator;
-import ch.epfl.cs107.play.window.Button;
 import ch.epfl.cs107.play.window.Canvas;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static ch.epfl.cs107.play.math.DiscreteCoordinates.distanceBetween;
+import static ch.epfl.cs107.play.math.Orientation.*;
 import static java.util.Collections.singletonList;
 
 public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor, DamageType {
 
-    private final static int MAX_LIFE = 2;
-    private State state;
-
-    private final static int TEMPS_INACTION = 24;
-    private final static int MOVE_DURATION = 5;
-    private int speedFactor = 2;
-    private int timer;
-    private float hp;
-    private Health health;
-    private OrientedAnimation animation;
-    private OrientedAnimation animationProtecting;
-    private final static int ANIMATION_DURATION = 24;
-    private BombFoeIntercationHandler handler;
-    private ICoopPlayer playerICoop;
-    private Vector vector;
-    private Orientation orientation = Orientation.DOWN;
-    private DAMAGE_TYPE damageType;
-    private int timerProtectingImmune = -1;
-
-    public enum State {
+    public enum StateFoe {
         IDLE,
         PROTECT,
         ATTACK;
 
-        State(){}
+        StateFoe() {}
     }
 
-    private void setState(State state) {
-        this.state = state;
-    }
+    private final static int MAX_LIFE = 2;
+    private final static int ANIMATION_DURATION = 24;
+    private final static int TEMPS_INACTION = 24;
+    private final static int MOVE_DURATION = 18;
 
-    public State getState() {
-        return state;
-    }
+    private OrientedAnimation animation;
+    private OrientedAnimation animationProtect;
+    private Orientation orientation = Orientation.DOWN;
+    private Vector foePosition;
+    private int speedFactor = 1;
+    private StateFoe stateFoe = StateFoe.IDLE;
+    private ICoopPlayer playerICoop;
+    private BombFoeIntercationHandler handler;
+    private int timer = -1;
+    private boolean immune = false;
 
-    public BombFoe(Area area, Orientation orientation, DiscreteCoordinates position) {
+    public BombFoe(Area area, Orientation orientation, DiscreteCoordinates position){
         super(area, orientation, position);
-        this.hp = MAX_LIFE;
 
         this.handler = new BombFoeIntercationHandler();
-        this.state = State.IDLE;
-
-        timer = TEMPS_INACTION;
-
+        this.timer = 0;
 
         final Vector anchor = new Vector(-0.5f, 0);
-        final Orientation[] orders = {Orientation.DOWN , Orientation.RIGHT , Orientation.UP, Orientation.LEFT};
+        final Orientation[] orders = {DOWN , RIGHT , UP, LEFT};
 
-        animation = new OrientedAnimation("icoop/bombFoe", ANIMATION_DURATION / 3, this, anchor, orders, 4, 2, 2, 32, 32, true);
+        animation = new OrientedAnimation("icoop/bombFoe", ANIMATION_DURATION/3, this , anchor , orders , 4, 2, 2, 32, 32, true);
+        animationProtect = new OrientedAnimation("icoop/bombFoe.protecting", ANIMATION_DURATION/3, this , anchor , orders , 4, 2, 2, 32, 32, false);
 
-        animationProtecting = new OrientedAnimation("icoop/bombFoe.protecting", ANIMATION_DURATION/3, this , anchor , orders , 4, 2, 2, 32, 32, false);
     }
 
-    @Override
-    public boolean canTakeDamages(DAMAGE_TYPE damageType) {
-        if(damageToElement(damageType) == ElementalEntity.Element.FIRE || damageToElement(damageType) == null) {
-            return true;
-        }
-        return false;
+    private void setStateFoe(StateFoe stateFoe) {
+        this.stateFoe = stateFoe;
+    }
+
+    public StateFoe getStateFoe() {
+        return stateFoe;
     }
 
     @Override
     public void update(float deltaTime) {
         timer -= deltaTime;
 
-        if(timer <= 0 && !getIsImmune())  {
-            if(this.state == State.IDLE) {
-                speedFactor = 2;
-                moveRandom();
-                setRandomTimer();
-            }
-            else if (this.state == State.ATTACK) {
-                speedFactor = 6;
-                moveCible();
-                if(distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= 2.6) {
+        foePosition = getPosition();
+
+        if(timer <= 0 && !getIsImmune()){
+            switch(stateFoe){
+                case IDLE:
+                    speedFactor = 2;
+                    moveRandom();
+                    setRandomTimer();
+                    break;
+
+                case ATTACK:
+                    speedFactor = 3;
+                    moveCible();
                     Explosives explosives = new Explosives(getOwnerArea(), Orientation.UP, getFieldOfViewCells().get(0));
-                    if(getOwnerArea().canEnterAreaCells(explosives, getFieldOfViewCells())){
+                    if(playerICoop!= null && distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= 3 && getOwnerArea().canEnterAreaCells(explosives, getFieldOfViewCells())){
                         getOwnerArea().registerActor(explosives);
                         explosives.isActivated();
+                        animation = animationProtect;
+                        animation.update(deltaTime);
+                        setStateFoe(StateFoe.PROTECT);
+
                     }
-                    animation = animationProtecting;
-                    setState(State.PROTECT);
-                }
-            }
-            else if (this.state == State.PROTECT) {
-                timerProtectingImmune -= deltaTime;
-                if(timerProtectingImmune <= 0){
-                    setTimerProtectingImmune();
+                    break;
+
+                case PROTECT:
+                    playerICoop = null;
                     timer = RandomGenerator.getInstance().nextInt(120 - 72 + 1) + 72;
-                    setState(State.IDLE);
-                }
+                    setStateFoe(StateFoe.IDLE);
+                    break;
             }
         }
         animation.update(deltaTime);
         super.update(deltaTime);
     }
 
+    @Override
+    public void draw(Canvas canvas) {
+        if(timerImmune >= 0 && timerImmune % 6 == 0 ){
+            animation.draw(canvas);
+        } else if (timerImmune <= 0) {
+            animation.draw(canvas);
+        }
+        super.draw(canvas);
+    }
+
+    private void setRandomTimer() {
+        timer = RandomGenerator.getInstance().nextInt(TEMPS_INACTION);
+    }
+
     private void moveRandom() {
         double randomDouble = RandomGenerator.getInstance().nextDouble();
 
-        if (randomDouble < 0.4) {
+        if (randomDouble <= 0.4) {
             int randomInt = RandomGenerator.getInstance().nextInt(4);
 
             switch (randomInt) {
@@ -148,48 +148,25 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     }
 
     private void moveCible() {
-        if(vector != null) {
-            vector.sub(playerICoop.getPosition().getX(), playerICoop.getPosition().getY());
+        Vector playerPosition = playerICoop.getPosition();
 
-            if (Math.abs(playerICoop.getPosition().getX()) > Math.abs(playerICoop.getPosition().getY())) {
-                Vector vectorDeltaX = new Vector(playerICoop.getPosition().getX(), 0);
-                orientation = Orientation.fromVector(vectorDeltaX);
-            } else if(Math.abs(playerICoop.getPosition().getX()) < Math.abs(playerICoop.getPosition().getY())) {
-                Vector vectorDeltaY = new Vector(0, playerICoop.getPosition().getY());
-                orientation = Orientation.fromVector(vectorDeltaY);
-            }
+        Vector distance = playerPosition.sub(foePosition);
+
+        float deltaX = distance.getX();
+        float deltaY = distance.getY();
+
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            Vector vectorDeltaX = new Vector(deltaX, 0);
+            orientation = Orientation.fromVector(vectorDeltaX);
+        } else {
+            Vector vectorDeltaY = new Vector(0, deltaY);
+            orientation = Orientation.fromVector(vectorDeltaY);
         }
 
         if (!isDisplacementOccurs()) {
             orientate(orientation);
-            move(MOVE_DURATION/ speedFactor);
+            move(MOVE_DURATION / speedFactor);
         }
-    }
-
-    private void setRandomTimer() {
-        timer = RandomGenerator.getInstance().nextInt(24);
-    }
-
-    public void setTimerProtectingImmune() {
-        timerProtectingImmune = 24/3;
-    }
-
-    public void setIsImmune(boolean immune){
-        isImmune = immune;
-        if(immune){
-            timerImmune = 24
-            ;
-        }
-    }
-
-    @Override
-    public void draw(Canvas canvas) {
-        if(timerImmune >= 0 && timerImmune % 6 == 0 ){
-            animation.draw(canvas);
-        } else if (timerImmune <= 0) {
-            animation.draw(canvas);
-        }
-        super.draw(canvas);
     }
 
     @Override
@@ -210,10 +187,11 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     public boolean isViewInteractable(){
         return true;
     }
-
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
+        if(stateFoe == StateFoe.IDLE || stateFoe == StateFoe.ATTACK) {
+            ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
+        }
     }
 
     @Override
@@ -225,7 +203,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     public List<DiscreteCoordinates> getFieldOfViewCells() {
         List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
 
-        if(state == State.ATTACK) {
+        if(stateFoe == StateFoe.ATTACK) {
             fieldOfView.add(getCurrentMainCellCoordinates().jump(getOrientation().toVector()));
         } else {
             DiscreteCoordinates current = getCurrentMainCellCoordinates();
@@ -248,15 +226,17 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
         return true;
     }
 
+    @Override
+    public boolean canTakeDamages(DAMAGE_TYPE damageType) {
+        return true;
+    }
+
     private class BombFoeIntercationHandler implements ICoopInteractionVisitor {
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
-            if(playerICoop != null && getState() == State.IDLE) {
-                setState(State.ATTACK);
-            }
-
+            setStateFoe(StateFoe.ATTACK);
         }
     }
 }

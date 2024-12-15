@@ -211,7 +211,7 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
         public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
             if(hasExploded) {
                 bombFoeICoop = bombFoe;
-                if(!bombFoeICoop.getIsImmune() && bombFoeICoop.getState() != BombFoe.State.PROTECT ) {
+                if(!bombFoeICoop.getIsImmune() && bombFoeICoop.getStateFoe() != BombFoe.StateFoe.PROTECT ) {
                     bombFoeICoop.getHealth().decrease(2);
                     bombFoeICoop.setIsImmune(true);
                 }

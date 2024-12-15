@@ -188,18 +188,32 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 case FIRESTAFF:
                     if(inventory.contains(ICoopItem.FIRESTAFF)){
                         firestaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.FIRE);
+                        setStatePlayer(StatePlayer.STAFF);
+
                     }
                 case WATERSTAFF:
                     if(inventory.contains(ICoopItem.WATERSTAFF)){
                         waterstaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.WATER);
+                        setStatePlayer(StatePlayer.STAFF);
+                        damageType = DAMAGE_TYPE.FIRE;
+                        firestaff.fireProjectile();
+                        setStatePlayer(StatePlayer.STAFF);
+                        animation = staffAnimation;
+                    }
+                case SWORD:
+                    if(inventory.contains(ICoopItem.SWORD)){
+                        setStatePlayer(StatePlayer.SWORD);
+                        damageType = DAMAGE_TYPE.PHYSICAL;
+                        setTimerSword();
+                        animation = swordAnimation;
+
                     }
             }
 
             if(getStatePlayer() == StatePlayer.IDLE) {
                 if (currentItem == ICoopItem.SWORD) {
-                    damageType = DAMAGE_TYPE.PHYSICAL;
                     setStatePlayer(StatePlayer.SWORD);
-                    setTimerSword();
+                    damageType = DAMAGE_TYPE.PHYSICAL;
                     animation = swordAnimation;
                     animation.update(deltaTime);
                 } else if (currentItem == ICoopItem.FIRESTAFF) {
@@ -216,6 +230,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                     animation.update(deltaTime);
                 }
             }
+            animation.update(deltaTime);
         }
 
         if(!onPressurePlate && thePressurePlate != null){
@@ -518,10 +533,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
-            if(!bombFoe.getIsImmune() && bombFoe.getState() != BombFoe.State.PROTECT && bombFoe.canTakeDamages(damageType)) {
+            if(!bombFoe.getIsImmune() && bombFoe.getStateFoe() != BombFoe.StateFoe.PROTECT && bombFoe.canTakeDamages(damageType)) {
                 bombFoe.getHealth().decrease(2);
                 bombFoe.setIsImmune(true);
-            }
+            }}
         }
 
         @Override
@@ -531,5 +546,4 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                     hellSkull.setIsImmune(true);
             }
         }
-    }
 }
