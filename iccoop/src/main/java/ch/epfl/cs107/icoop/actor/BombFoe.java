@@ -24,6 +24,8 @@ import static java.util.Collections.singletonList;
 public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor {
 
     private final static int MAX_LIFE = 2;
+    private State state;
+
     private final static int TEMPS_INACTION = 24;
     private final static int MOVE_DURATION = 5;
     private int speedFactor = 2;
@@ -33,26 +35,33 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
     private OrientedAnimation animation;
     private OrientedAnimation animationProtecting;
     private final static int ANIMATION_DURATION = 24;
-    private boolean active = false;
-    private boolean protecting = false;
     private BombFoeIntercationHandler handler;
     private ICoopPlayer playerICoop;
     private Vector vector;
     private Orientation orientation = Orientation.DOWN;
 
-    public boolean isActive() {
-        return active;
+    public enum State {
+        IDLE,
+        PROTECT,
+        ATTACK;
+
+        State(){}
     }
 
-    public boolean protecting() {
-        return protecting;
+    private void setState(State state) {
+        this.state = state;
+    }
+
+    public State getState() {
+        return state;
     }
 
     public BombFoe(Area area, Orientation orientation, DiscreteCoordinates position) {
-        super(area, orientation,position);
+        super(area, orientation, position);
         this.hp = MAX_LIFE;
 
         this.handler = new BombFoeIntercationHandler();
+        this.state = State.IDLE;
 
         timer = TEMPS_INACTION;
 
@@ -71,40 +80,39 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
         timer -= deltaTime;
 
         if(timer <= 0 && !getIsImmune())  {
-            if(!isActive()) {
+            if(this.state == State.IDLE) {
                 speedFactor = 2;
                 moveRandom();
                 setRandomTimer();
             }
-            else if (isActive() && !protecting()) {
+            else if (this.state == State.ATTACK) {
                 speedFactor = 6;
-                if(distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= Math.pow(3, 6)) {
+                moveCible();
+                if(distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= 2.6) {
                     Explosives explosives = new Explosives(getOwnerArea(), Orientation.UP, getFieldOfViewCells().get(0));
-
                     if(getOwnerArea().canEnterAreaCells(explosives, getFieldOfViewCells())){
-                        protecting = true;
-                        animation = animationProtecting;
                         getOwnerArea().registerActor(explosives);
                         explosives.isActivated();
                     }
-                }
-                else {
-                    moveCible();
+                    animation = animationProtecting;
+                    setState(State.PROTECT);
                 }
             }
-            else if (isActive() && protecting()) {
-                timer  = RandomGenerator.getInstance().nextInt(120 - 72 + 1) + 72;
-                active = false;
+            else if (this.state == State.PROTECT) {
+                timer = RandomGenerator.getInstance().nextInt(120 - 72 + 1) + 72;
+                setState(State.IDLE);
             }
         }
+
+        System.out.println(getState().toString());
         animation.update(deltaTime);
         super.update(deltaTime);
     }
 
     private void moveRandom() {
-        double randDouble = RandomGenerator.getInstance().nextDouble();
+        double randomDouble = RandomGenerator.getInstance().nextDouble();
 
-        if (randDouble < 0.4) {
+        if (randomDouble < 0.4) {
             int randomInt = RandomGenerator.getInstance().nextInt(4);
             System.out.println(randomInt);
 
@@ -139,8 +147,6 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
             } else if(Math.abs(playerICoop.getPosition().getX()) < Math.abs(playerICoop.getPosition().getY())) {
                 Vector vectorDeltaY = new Vector(0, playerICoop.getPosition().getY());
                 orientation = Orientation.fromVector(vectorDeltaY);
-            } else {
-                speedFactor = 6;
             }
         }
 
@@ -204,21 +210,22 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
     public List<DiscreteCoordinates> getFieldOfViewCells() {
         List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
 
-
-        if(isActive() && !protecting()) {
+        if(state == State.ATTACK) {
             fieldOfView.add(getCurrentMainCellCoordinates().jump(getOrientation().toVector()));
         } else {
-            fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.UP.toVector()));
-            fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.DOWN.toVector()));
-            fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.LEFT.toVector()));
-            fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.RIGHT.toVector()));
+            DiscreteCoordinates current = getCurrentMainCellCoordinates();
+            Vector direction = getOrientation().toVector();
+
+            for (int i = 1; i <= 8; i++) {
+                fieldOfView.add(current.jump(direction.mul(i)));
+            }
         }
         return fieldOfView;
     }
 
     @Override
     public boolean wantsCellInteraction() {
-        return true;
+        return false;
     }
 
     @Override
@@ -230,12 +237,10 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
-            if(playerICoop != null && !protecting() || !isActive()) {
-                active = true;
-                protecting = false;
-            }
-
             playerICoop = player;
+            if(playerICoop != null && getState() == State.IDLE) {
+                setState(State.ATTACK);
+            }
 
         }
     }

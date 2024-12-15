@@ -45,6 +45,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
     }
     public void leaveArea(){
         getOwnerArea().unregisterActor(this);
+
     }
     public Logic getLogic() {
         return logic;
@@ -86,7 +87,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
     public void interactWith(Interactable other, boolean isCellInteraction) {
         other.acceptInteraction(handler, isCellInteraction);
     }
-
+    @Override
     public boolean isCellInteractable() {
         return true;
     }
@@ -107,16 +108,16 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
         return false;
     }
 
-
     private class WallIntercationHandler implements ICoopInteractionVisitor {
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
             if(logic.isOn()) {
-                if(!playerICoop.getIsImmune() && !playerICoop.getOrbCollected()) {
+                if(!playerICoop.getIsImmune() && !playerICoop.getOrbCollected() ) {
                     playerICoop.getHealth().decrease(1);
                     playerICoop.setIsImmune(true);
+                    System.out.println("aaaqa");
                 }
             }
         }

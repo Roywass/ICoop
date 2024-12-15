@@ -21,6 +21,7 @@ public class FireProjectile extends Projectile implements ICoopInteractionVisito
     private Explosives bombActivated;
     private final static int ANIMATION_DURATION = 12;
     private FireProjectileIntercationHandler handler;
+    private DamageType.DAMAGE_TYPE damageType = DamageType.DAMAGE_TYPE.FIRE;
 
     public FireProjectile(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist) {
         super(area, orientation, position, speed, maxDist);
@@ -71,9 +72,6 @@ public class FireProjectile extends Projectile implements ICoopInteractionVisito
     public List<DiscreteCoordinates> getFieldOfViewCells() {
         List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
         fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.UP.toVector()));
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.DOWN.toVector()));
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.LEFT.toVector()));
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.RIGHT.toVector()));
         return fieldOfView;
     }
 
@@ -92,15 +90,18 @@ public class FireProjectile extends Projectile implements ICoopInteractionVisito
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
-            if(!playerICoop.getIsImmune() && (playerICoop.getElement() != ElementalEntity.Element.FIRE || playerICoop.getElement() == ElementalEntity.Element.FIRE && !playerICoop.getOrbCollected())) {
+            leaveArea();
+            if(!playerICoop.getIsImmune() &&  playerICoop.canTakeDamages(damageType) && !playerICoop.getOrbCollected()) {
                 playerICoop.getHealth().decrease(1);
                 playerICoop.setIsImmune(true);
+
             }
         }
 
         @Override
         public void interactWith(Explosives explosive, boolean isCellInteraction) {
             bombActivated = explosive;
+            leaveArea();
             if(isCellInteractable()) {
                 bombActivated.isActivated();
 
@@ -112,6 +113,7 @@ public class FireProjectile extends Projectile implements ICoopInteractionVisito
 
         @Override
         public void interactWith(Rock rock, boolean isCellInteraction) {
+            leaveArea();
             brokenRock = rock;
             brokenRock.leaveArea();
         }

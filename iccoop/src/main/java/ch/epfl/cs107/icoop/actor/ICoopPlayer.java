@@ -116,6 +116,13 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         Keyboard keyboard = getOwnerArea().getKeyboard();
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
         switchitem = keyboard.get(playerKeyBindings.switchItem()).isPressed();
+
+        switchItem();
+        if(!inventory.contains(getCurrentItem())){
+            switchItem();
+        }
+
+
         if(useitem){
             switch (currentItem){
                 case EXPLOSIVES :
@@ -129,12 +136,18 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                             bombActivated.isActivated();
                         }
                     }
+                case FIRESTAFF:
+                    if(inventory.contains(ICoopItem.FIRESTAFF)){
+                        firestaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.FIRE);
+                        firestaff.fireProjectile();
+                    }
+                case WATERSTAFF:
+                    if(inventory.contains(ICoopItem.WATERSTAFF)){
+                        waterstaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.WATER);
+                        waterstaff.waterProjectile();
+                    }
             }
 
-        }
-        switchItem();
-        if(!inventory.contains(getCurrentItem())){
-            switchItem();
         }
 
         if(!onPressurePlate && thePressurePlate != null){
@@ -151,17 +164,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         }
         else{
             resetMotion();
-        }
-
-        firestaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.FIRE);
-        waterstaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.WATER);
-
-        if(ICoopItem.FIRESTAFF == currentItem && useitem){
-            firestaff.fireProjectile();
-        }
-
-        if(ICoopItem.WATERSTAFF == currentItem && useitem){
-            waterstaff.waterProjectile();
         }
 
         timerImmune -= deltaTime;
@@ -204,6 +206,14 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         if(immune){
             timerImmune = 24;
         }
+    }
+
+    @Override
+    public boolean canTakeDamages(DAMAGE_TYPE damageType) {
+        if(damageToElement(damageType) == element){
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -414,12 +424,15 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(Staff staff, boolean isCellInteraction) {
-            staff.leaveArea();
-            if(staff.getElement().equals(Element.FIRE)){
-                inventory.addPocketItem(ICoopItem.FIRESTAFF, 1);
-            }
-            else if(staff.getElement().equals(Element.WATER)){
-                inventory.addPocketItem(ICoopItem.WATERSTAFF, 1);
+            if(staff.getElement().equals(element)){
+                staff.leaveArea();
+                if(staff.getElement().equals(Element.FIRE)){
+                    inventory.addPocketItem(ICoopItem.FIRESTAFF, 1);
+                }
+                else if(staff.getElement().equals(Element.WATER)){
+                    waterstaff = staff;
+                    inventory.addPocketItem(ICoopItem.WATERSTAFF, 1);
+                }
             }
 
         }

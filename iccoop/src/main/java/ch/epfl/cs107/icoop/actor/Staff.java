@@ -17,8 +17,8 @@ import java.util.List;
 public class Staff extends ElementalItem implements ICoopInteractionVisitor {
     private String spriteName;
     private RPGSprite [] sprites = new RPGSprite[ANIMATION_DURATION];
-    private final static int ANIMATION_DURATION = 32;
-    private final static int ANIMATION_FRAMES = 4;
+    private final static int ANIMATION_DURATION = 8;
+    private final static int ANIMATION_FRAMES = 8;
     private Animation animation;
 
     public Staff(Area area, Orientation orientation, DiscreteCoordinates position, Element element) {
@@ -30,7 +30,7 @@ public class Staff extends ElementalItem implements ICoopInteractionVisitor {
             this.spriteName = "icoop/staff_water";
         }
         for (int i = 0; i < ANIMATION_DURATION; i++) {
-            sprites[i] = new RPGSprite(spriteName , 2, 2, this , new RegionOfInterest(i *
+            sprites[i] = new RPGSprite(spriteName, 2, 2, this , new RegionOfInterest(i *
                     32, 0, 32, 32), new Vector(-0.5f, 0));
         }
         animation = new Animation(ANIMATION_DURATION, sprites);
