@@ -40,6 +40,6 @@ public class CenterOfMass implements Actor {
     }
 
     public void centerCamera(Area area) {
-        area.setViewCandidate(this.actors[0]);
+        area.setViewCandidate(this);
     }
 }

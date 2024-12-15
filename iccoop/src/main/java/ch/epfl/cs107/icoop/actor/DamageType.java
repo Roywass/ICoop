@@ -7,8 +7,6 @@ import javax.swing.text.Element;
 
 public interface DamageType {
 
-    public DAMAGE_TYPE getDamageType();
-
     public enum DAMAGE_TYPE {
         WATER, FIRE, PHYSICAL;
     }
@@ -20,15 +18,6 @@ public interface DamageType {
         }
         if(damageType == DAMAGE_TYPE.WATER){
             return ElementalEntity.Element.WATER;
-        }
-        else{return null;}
-    }
-    default DAMAGE_TYPE damageTypeFromElement(ElementalEntity.Element element){
-        if(element == ElementalEntity.Element.FIRE){
-            return DAMAGE_TYPE.FIRE;
-        }
-        if(element == ElementalEntity.Element.WATER){
-            return DAMAGE_TYPE.WATER;
         }
         else{return null;}
     }

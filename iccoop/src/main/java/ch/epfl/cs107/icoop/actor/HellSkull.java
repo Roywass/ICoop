@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class HellSkull extends Foe implements ICoopInteractionVisitor, Interactor {
+public class HellSkull extends Foe implements ICoopInteractionVisitor, Interactor, DamageType {
     private final static int MAX_LIFE = 2;
     private float hp;
     private Health health;
@@ -67,6 +67,17 @@ public class HellSkull extends Foe implements ICoopInteractionVisitor, Interacto
         }
         super.draw(canvas);
     }
+
+    @Override
+    public boolean canTakeDamages(DAMAGE_TYPE damageType) {
+        if(damageType == DAMAGE_TYPE.FIRE){
+            return false;
+        }
+        else{
+            return true;
+        }
+    }
+
 
     private void fire() {
         DiscreteCoordinates firePosition = getCurrentMainCellCoordinates().jump(getOrientation().toVector());

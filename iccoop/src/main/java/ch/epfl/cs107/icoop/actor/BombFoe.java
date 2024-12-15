@@ -77,16 +77,11 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     }
 
     @Override
-    public DAMAGE_TYPE getDamageType() {
-        return damageType;
-    }
-
-    @Override
     public boolean canTakeDamages(DAMAGE_TYPE damageType) {
         if(damageToElement(damageType) == ElementalEntity.Element.FIRE || damageToElement(damageType) == null) {
             return true;
         }
-        return true;
+        return false;
     }
 
     @Override
@@ -121,8 +116,6 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
                 }
             }
         }
-
-        System.out.println(getState().toString());
         animation.update(deltaTime);
         super.update(deltaTime);
     }
@@ -132,7 +125,6 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
         if (randomDouble < 0.4) {
             int randomInt = RandomGenerator.getInstance().nextInt(4);
-            System.out.println(randomInt);
 
             switch (randomInt) {
                 case 0:

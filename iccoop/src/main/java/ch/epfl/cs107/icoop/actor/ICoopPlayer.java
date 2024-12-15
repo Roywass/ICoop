@@ -196,15 +196,18 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
             if(getStatePlayer() == StatePlayer.IDLE) {
                 if (currentItem == ICoopItem.SWORD) {
+                    damageType = DAMAGE_TYPE.PHYSICAL;
                     setStatePlayer(StatePlayer.SWORD);
                     animation = swordAnimation;
                     animation.update(deltaTime);
                 } else if (currentItem == ICoopItem.FIRESTAFF) {
+                    damageType = DAMAGE_TYPE.FIRE;
                     firestaff.fireProjectile();
                     setStatePlayer(StatePlayer.STAFF);
                     animation = staffAnimation;
                     animation.update(deltaTime);
                 } else if(currentItem == ICoopItem.WATERSTAFF) {
+                    damageType = DAMAGE_TYPE.WATER;
                     waterstaff.waterProjectile();
                     setStatePlayer(StatePlayer.STAFF);
                     animation = staffAnimation;
@@ -282,11 +285,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         return true;
     }
 
-    @Override
-    public DAMAGE_TYPE getDamageType() {
-        return damageType;
-    }
-
     public void switchItem(){
         if(switchitem){
             pocketNumber +=1;
@@ -349,7 +347,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
     @Override
     public boolean wantsViewInteraction(){
-        return useitem;
+        return true;
     }
 
     @Override
@@ -460,11 +458,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         @Override
         public void interactWith(Explosives explosives, boolean isCellInteraction){
             bombActivated = explosives;
+            System.out.println("aaaaaaa");
             if(isCellInteraction){
                 bombActivated.leaveArea();
                 inventory.addPocketItem(ICoopItem.EXPLOSIVES, 1);
             }
-            if(useitem){
+            if(useitem && getStatePlayer() ==StatePlayer.SWORD){
                 bombIsActivated = true;
                 bombActivated.isActivated();
             }
@@ -504,6 +503,22 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 }
             }
 
+        }
+
+        @Override
+        public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
+            if(!bombFoe.getIsImmune() && bombFoe.getState() != BombFoe.State.PROTECT && bombFoe.canTakeDamages(damageType)) {
+                bombFoe.getHealth().decrease(2);
+                bombFoe.setIsImmune(true);
+            }
+        }
+
+        @Override
+        public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
+            if(!hellSkull.getIsImmune() && hellSkull.canTakeDamages(damageType)) {
+                hellSkull.getHealth().decrease(2);
+                hellSkull.setIsImmune(true);
+            }
         }
     }
 }
