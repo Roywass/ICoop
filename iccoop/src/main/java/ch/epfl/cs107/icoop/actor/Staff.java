@@ -17,7 +17,7 @@ import java.util.List;
 public class Staff extends ElementalItem implements ICoopInteractionVisitor {
     private String spriteName;
     private RPGSprite [] sprites = new RPGSprite[ANIMATION_DURATION];
-    private final static int ANIMATION_DURATION = 8;
+    private final static int ANIMATION_DURATION = 32;
     private final static int ANIMATION_FRAMES = 4;
     private Animation animation;
 
@@ -43,8 +43,27 @@ public class Staff extends ElementalItem implements ICoopInteractionVisitor {
     }
     @Override
     public void update(float deltaTime) {
+
+
+
         animation.update(deltaTime);
         super.update(deltaTime);
+    }
+
+    public void fireProjectile() {
+        DiscreteCoordinates firePosition = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
+
+        FireProjectile fireProjectile = new FireProjectile(getOwnerArea(), getOrientation(), firePosition, 0.3, 5);
+
+        getOwnerArea().registerActor(fireProjectile);
+    }
+
+    public void waterProjectile() {
+        DiscreteCoordinates waterPosition = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
+
+        WaterProjectile waterProjectile = new WaterProjectile(getOwnerArea(), getOrientation(), waterPosition, 0.3, 5);
+
+        getOwnerArea().registerActor(waterProjectile);
     }
 
     @Override

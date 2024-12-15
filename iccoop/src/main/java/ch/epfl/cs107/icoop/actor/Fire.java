@@ -17,7 +17,6 @@ public class Fire extends Projectile implements ICoopInteractionVisitor, Interac
     private ICoopPlayer playerICoop;
     private Explosives bombActivated;
     private FireIntercationHandler handler;
-    private boolean bombIsActivated ;
 
 
     public Fire(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist) {

@@ -64,6 +64,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private int pocketNumber;
     private ICoopPlayerStatusGUI playerGui;
     private boolean needFlip;
+    private Staff firestaff;
+    private Staff waterstaff;
 
     /**
      * @param owner (Area) area to which the player belong
@@ -126,11 +128,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                             bombActivated = explosives;
                             bombActivated.isActivated();
                         }
-
-
-
                     }
-
             }
 
         }
@@ -153,6 +151,17 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         }
         else{
             resetMotion();
+        }
+
+        firestaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.FIRE);
+        waterstaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.WATER);
+
+        if(ICoopItem.FIRESTAFF == currentItem && useitem){
+            firestaff.fireProjectile();
+        }
+
+        if(ICoopItem.WATERSTAFF == currentItem && useitem){
+            waterstaff.waterProjectile();
         }
 
         timerImmune -= deltaTime;

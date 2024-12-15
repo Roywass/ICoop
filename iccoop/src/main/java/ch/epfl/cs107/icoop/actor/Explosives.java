@@ -212,7 +212,6 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
                 if(!bombFoeICoop.getIsImmune() && !bombFoeICoop.protecting()) {
                     bombFoeICoop.getHealth().decrease(2);
                     bombFoeICoop.setIsImmune(true);
-
                 }
             }
         }
