@@ -27,7 +27,7 @@ public class ICoop extends AreaGame implements DialogHandler {
     private ICoopPlayer playerWater;
     private int areaIndex;
     private CenterOfMass centerOfMass;
-    public static float DEFAULT_SCALE_FACTOR = 19.f;
+    public static float DEFAULT_SCALE_FACTOR = 13.f;
     private Explosives explosives;
     private Dialog dialogActif= null;
     private boolean verif = true;
@@ -95,6 +95,7 @@ public class ICoop extends AreaGame implements DialogHandler {
         Vector position_playerA = playerFire.getPosition();
         Vector position_playerB = playerWater.getPosition();
         float distance = (position_playerA.sub(position_playerB)).getLength();
+        System.out.println(distance);
 
         float cameraScaleFactor = (float) Math.max(DEFAULT_SCALE_FACTOR, DEFAULT_SCALE_FACTOR * 0.75 + distance / 2);
         setCameraScaleFactor(cameraScaleFactor);

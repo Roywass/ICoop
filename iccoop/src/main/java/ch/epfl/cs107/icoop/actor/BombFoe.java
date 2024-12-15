@@ -21,7 +21,7 @@ import java.util.List;
 import static ch.epfl.cs107.play.math.DiscreteCoordinates.distanceBetween;
 import static java.util.Collections.singletonList;
 
-public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor {
+public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor, DamageType {
 
     private final static int MAX_LIFE = 2;
     private State state;
@@ -39,6 +39,8 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
     private ICoopPlayer playerICoop;
     private Vector vector;
     private Orientation orientation = Orientation.DOWN;
+    private DAMAGE_TYPE damageType;
+    private int timerProtectingImmune = -1;
 
     public enum State {
         IDLE,
@@ -74,6 +76,18 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
         animationProtecting = new OrientedAnimation("icoop/bombFoe.protecting", ANIMATION_DURATION/3, this , anchor , orders , 4, 2, 2, 32, 32, false);
     }
 
+    @Override
+    public DAMAGE_TYPE getDamageType() {
+        return damageType;
+    }
+
+    @Override
+    public boolean canTakeDamages(DAMAGE_TYPE damageType) {
+        if(damageToElement(damageType) == ElementalEntity.Element.FIRE || damageToElement(damageType) == null) {
+            return true;
+        }
+        return true;
+    }
 
     @Override
     public void update(float deltaTime) {
@@ -99,8 +113,12 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
                 }
             }
             else if (this.state == State.PROTECT) {
-                timer = RandomGenerator.getInstance().nextInt(120 - 72 + 1) + 72;
-                setState(State.IDLE);
+                timerProtectingImmune -= deltaTime;
+                if(timerProtectingImmune <= 0){
+                    setTimerProtectingImmune();
+                    timer = RandomGenerator.getInstance().nextInt(120 - 72 + 1) + 72;
+                    setState(State.IDLE);
+                }
             }
         }
 
@@ -160,10 +178,15 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor 
         timer = RandomGenerator.getInstance().nextInt(24);
     }
 
+    public void setTimerProtectingImmune() {
+        timerProtectingImmune = 24/3;
+    }
+
     public void setIsImmune(boolean immune){
         isImmune = immune;
         if(immune){
-            timerImmune = 24;
+            timerImmune = 24
+            ;
         }
     }
 

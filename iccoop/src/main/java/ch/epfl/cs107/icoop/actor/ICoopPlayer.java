@@ -27,21 +27,31 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import static ch.epfl.cs107.play.math.Orientation.*;
+
 /**
  * A ICoopPlayer is a player for the ICoop game.
  */
 public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVisitor, Interactor, Interactable, ElementalEntity, DamageType{
 
     private final static int MOVE_DURATION = 5;
+    private final static int SWORD_ANIMATION_DURATION = 2;
+    private final static int STAFF_ANIMATION_DURATION = 2;
+
     private final Sprite sprite;
+
+    private OrientedAnimation animation;
     private OrientedAnimation currentAnimation;
+    private OrientedAnimation swordAnimation;
+    private OrientedAnimation staffAnimation;
+
     private float hp;
     private KeyBindings.PlayerKeyBindings playerKeyBindings;
     private boolean useitem;
     private boolean switchitem;
     private final Element element;
     final Vector anchor = new Vector(0, 0);
-    final Orientation[] orders = {Orientation.DOWN, Orientation.RIGHT , Orientation.UP, Orientation.LEFT};
+    final Orientation[] orders = {DOWN, RIGHT , UP, Orientation.LEFT};
     private Door passedDoor;
     private boolean inDoor;
     private ICoopPlayerIntercationHandler handler;
@@ -66,6 +76,24 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private boolean needFlip;
     private Staff firestaff;
     private Staff waterstaff;
+    private StatePlayer state;
+
+
+    public enum StatePlayer {
+        IDLE,
+        SWORD,
+        STAFF;
+
+        StatePlayer(){}
+    }
+
+    private void setStatePlayer(StatePlayer state) {
+        this.state = state;
+    }
+
+    public StatePlayer getStatePlayer() {
+        return state;
+    }
 
     /**
      * @param owner (Area) area to which the player belong
@@ -79,10 +107,31 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         this.dialog = dialog;
         this.element = element;
         this.hp = 10;
+        this.state = StatePlayer.IDLE;
+
         sprite = new Sprite(spriteName, 1.f, 1.f, this);
-        currentAnimation = new OrientedAnimation(spriteName, 4, this ,
-                anchor , orders , 4, 1, 2, 16, 32,
-                true);
+        currentAnimation = new OrientedAnimation(spriteName, 4, this , anchor , orders , 4, 1, 2, 16, 32, true);
+
+        final Vector anchorSword = new Vector(-.5f, 0);
+        final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
+
+        if(element == Element.FIRE) {
+            swordAnimation =  new OrientedAnimation("icoop/player.sword", SWORD_ANIMATION_DURATION , this , anchorSword , ordersSword , 4, 2, 2, 32, 32);
+        }
+        else if(element == Element.WATER) {
+            swordAnimation =  new OrientedAnimation("icoop/player2.sword", SWORD_ANIMATION_DURATION , this , anchorSword , ordersSword , 4, 2, 2, 32, 32);
+        }
+
+        final Vector anchorStaff = new Vector(-.5f, -.20f);
+        final Orientation[] ordersStaff = {DOWN , UP, RIGHT , LEFT};
+
+        if(element == Element.FIRE) {
+            staffAnimation = new OrientedAnimation("icoop/player.staff_water" , STAFF_ANIMATION_DURATION , this , anchorStaff , ordersStaff , 4, 2, 2, 32, 32);
+        }
+        else if(element == Element.WATER) {
+            staffAnimation = new OrientedAnimation("icoop/player2.staff_water" , STAFF_ANIMATION_DURATION , this , anchorStaff , ordersStaff , 4, 2, 2, 32, 32);
+        }
+
         if(element == Element.FIRE){
             this.playerKeyBindings = KeyBindings.RED_PLAYER_KEY_BINDINGS;
             this.needFlip = true;
@@ -122,14 +171,13 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             switchItem();
         }
 
-
         if(useitem){
             switch (currentItem){
                 case EXPLOSIVES :
                     if(inventory.contains(ICoopItem.EXPLOSIVES)){
-                        if(getOwnerArea().canEnterAreaCells(new Explosives(getOwnerArea(), Orientation.DOWN, this.getFieldOfViewCells().get(0)), getFieldOfViewCells())){
+                        if(getOwnerArea().canEnterAreaCells(new Explosives(getOwnerArea(), DOWN, this.getFieldOfViewCells().get(0)), getFieldOfViewCells())){
                             inventory.removePocketItem(ICoopItem.EXPLOSIVES, 1);
-                            Explosives explosives = new Explosives(getOwnerArea(), Orientation.DOWN, this.getFieldOfViewCells().get(0));
+                            Explosives explosives = new Explosives(getOwnerArea(), DOWN, this.getFieldOfViewCells().get(0));
                             getOwnerArea().registerActor(explosives);
                             bombIsActivated = true;
                             bombActivated = explosives;
@@ -139,15 +187,30 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 case FIRESTAFF:
                     if(inventory.contains(ICoopItem.FIRESTAFF)){
                         firestaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.FIRE);
-                        firestaff.fireProjectile();
                     }
                 case WATERSTAFF:
                     if(inventory.contains(ICoopItem.WATERSTAFF)){
                         waterstaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.WATER);
-                        waterstaff.waterProjectile();
                     }
             }
 
+            if(getStatePlayer() == StatePlayer.IDLE) {
+                if (currentItem == ICoopItem.SWORD) {
+                    setStatePlayer(StatePlayer.SWORD);
+                    animation = swordAnimation;
+                    animation.update(deltaTime);
+                } else if (currentItem == ICoopItem.FIRESTAFF) {
+                    firestaff.fireProjectile();
+                    setStatePlayer(StatePlayer.STAFF);
+                    animation = staffAnimation;
+                    animation.update(deltaTime);
+                } else if(currentItem == ICoopItem.WATERSTAFF) {
+                    waterstaff.waterProjectile();
+                    setStatePlayer(StatePlayer.STAFF);
+                    animation = staffAnimation;
+                    animation.update(deltaTime);
+                }
+            }
         }
 
         if(!onPressurePlate && thePressurePlate != null){
@@ -156,9 +219,9 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         clearOnPressurePlate();
 
         moveIfPressed(Orientation.LEFT, keyboard.get(playerKeyBindings.left()));
-        moveIfPressed(Orientation.UP, keyboard.get(playerKeyBindings.up()));
-        moveIfPressed(Orientation.RIGHT, keyboard.get(playerKeyBindings.right()));
-        moveIfPressed(Orientation.DOWN, keyboard.get(playerKeyBindings.down()));
+        moveIfPressed(UP, keyboard.get(playerKeyBindings.up()));
+        moveIfPressed(RIGHT, keyboard.get(playerKeyBindings.right()));
+        moveIfPressed(DOWN, keyboard.get(playerKeyBindings.down()));
         if(isDisplacementOccurs()){
             currentAnimation.update(deltaTime);
         }
@@ -170,9 +233,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         if(timerImmune <= 0){
             setIsImmune(false);
         }
+
+        setStatePlayer(StatePlayer.IDLE);
         super.update(deltaTime);
         drawIsImmune = false;
     }
+
     public ICoopItem getCurrentItem(){
         return currentItem;
     }
@@ -239,11 +305,14 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
      */
     @Override
     public void draw(Canvas canvas) {
-        if(timerImmune >= 0 && timerImmune % 6 == 0 ){
+        if(useitem && (currentItem == ICoopItem.SWORD || currentItem == ICoopItem.WATERSTAFF || currentItem == ICoopItem.FIRESTAFF)) {
+            animation.draw(canvas);
+        } else if (timerImmune >= 0 && timerImmune % 6 == 0 ){
             currentAnimation.draw(canvas);
         } else if (timerImmune <= 0) {
             currentAnimation.draw(canvas);
         }
+
         health.draw(canvas);
         playerGui.draw(canvas);
     }
@@ -438,4 +507,3 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         }
     }
 }
-

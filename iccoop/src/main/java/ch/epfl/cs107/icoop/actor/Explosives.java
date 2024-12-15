@@ -36,6 +36,7 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
     private ICoopPlayer playerICoop;
     private HellSkull hellskullICoop;
     private BombFoe bombFoeICoop;
+    private DamageType.DAMAGE_TYPE damageType = DamageType.DAMAGE_TYPE.PHYSICAL;
 
     public Explosives(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
@@ -189,7 +190,7 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             if(hasExploded) {
                 playerICoop = player;
-                if(!playerICoop.getIsImmune()) {
+                if(!playerICoop.getIsImmune() && playerICoop.canTakeDamages(damageType)) {
                     playerICoop.getHealth().decrease(2);
                     playerICoop.setIsImmune(true);
                 }
