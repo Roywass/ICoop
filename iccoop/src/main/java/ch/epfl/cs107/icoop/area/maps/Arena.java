@@ -1,9 +1,9 @@
 package ch.epfl.cs107.icoop.area.maps;
 
-import ch.epfl.cs107.icoop.actor.ElementalEntity;
-import ch.epfl.cs107.icoop.actor.Key;
-import ch.epfl.cs107.icoop.actor.Teleporter;
+import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
+import ch.epfl.cs107.icoop.area.ICoopBehavior;
+
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -14,6 +14,9 @@ import java.util.List;
 
 public class Arena extends ICoopArea {
     List<DiscreteCoordinates> teleporterOtherCell;
+    Logic keyCombined;
+
+
 
     @Override
     public DiscreteCoordinates [] getPlayerSpawnPosition() {
@@ -26,18 +29,30 @@ public class Arena extends ICoopArea {
         registerActor(new Background(this));
         registerActor(new Foreground(this));
 
-        registerActor(new Key(this, Orientation.DOWN, new DiscreteCoordinates(9,16), ElementalEntity.Element.FIRE));
-        registerActor(new Key(this, Orientation.DOWN, new DiscreteCoordinates(9,4), ElementalEntity.Element.WATER));
-
+        Key keyRed = new Key(this, Orientation.DOWN,new DiscreteCoordinates(9,16), ElementalEntity.Element.FIRE);
+        registerActor(keyRed);
+        Key keyBlue =new Key(this, Orientation.DOWN, new DiscreteCoordinates(9,4), ElementalEntity.Element.WATER);
+        registerActor(keyBlue);
 
         DiscreteCoordinates [] coords = {new DiscreteCoordinates(9,8), new DiscreteCoordinates(9,10)};
         teleporterOtherCell = List.of(new DiscreteCoordinates(10,10));
 
-        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,10), "Spawn", Logic.FALSE, coords, teleporterOtherCell));
+
+        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,10), "Spawn", keyBlue, coords, teleporterOtherCell));
     }
 
     @Override
     public String getTitle() {
         return "Arena";
+    }
+
+    @Override
+    public void addRock(int x, int y) {
+        registerActor(new Rock(this, Orientation.DOWN, new DiscreteCoordinates(x,y)));
+    }
+
+    @Override
+    public void addObstacle(int x, int y) {
+        registerActor(new Obstacle(this, Orientation.DOWN, new DiscreteCoordinates(x,y)));
     }
 }

@@ -22,7 +22,7 @@ public class Teleporter extends Door {
 
     @Override
     public void draw(Canvas canvas) {
-        if(signal == Logic.TRUE) {
+        if(signal.isOn()) {
             sprite.draw(canvas);
         }
         super.draw(canvas);

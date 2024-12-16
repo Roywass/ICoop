@@ -99,6 +99,8 @@ public final class Maze extends ICoopArea{
         registerActor(new Staff(this, Orientation.DOWN, new DiscreteCoordinates(13, 2), ElementalEntity.Element.FIRE));
         registerActor(new Staff(this, Orientation.DOWN, new DiscreteCoordinates(8, 2), ElementalEntity.Element.WATER));
 
+
+
     }
 
     @Override
@@ -106,5 +108,14 @@ public final class Maze extends ICoopArea{
         return "Maze";
     }
 
+    @Override
+    public void addRock(int x, int y) {
+
+    }
+
+    @Override
+    public void addObstacle(int x, int y) {
+
+    }
 }
 

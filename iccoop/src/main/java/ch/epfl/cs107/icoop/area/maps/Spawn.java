@@ -21,7 +21,7 @@ import java.util.ArrayList;
 /**
  * A specific ICoop area
  */
-public final class Spawn extends ICoopArea{
+public final class Spawn extends ICoopArea {
     private ICoopPlayer player;
     private DialogHandler dialog ;
     List<DiscreteCoordinates> otherCell1;
@@ -67,4 +67,13 @@ public final class Spawn extends ICoopArea{
         return "Spawn";
     }
 
+    @Override
+    public void addRock(int x, int y) {
+
+    }
+
+    @Override
+    public void addObstacle(int x, int y) {
+
+    }
 }

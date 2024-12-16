@@ -245,7 +245,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             swordAnimation.update(deltaTime);
             staffAnimation.update(deltaTime);
         }
-        System.out.println(state);
 
 
 
@@ -503,8 +502,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(Door door, boolean isCellInteraction) {
-            passedDoor = door;
-            inDoor = true;
+            if(door.signal.isOn()){
+                passedDoor = door;
+                inDoor = true;
+            }
         }
 
         @Override
@@ -568,6 +569,14 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             if (!hellSkull.getIsImmune() && hellSkull.canTakeDamages(damageType)) {
                 hellSkull.getHealth().decrease(2);
                 hellSkull.setIsImmune(true);
+            }
+        }
+
+        @Override
+        public void interactWith(Key key, boolean isCellInteraction) {
+            if(key.getElement() == element){
+                key.leaveArea();
+                key.setLogic(Logic.TRUE);
             }
         }
     }

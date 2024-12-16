@@ -1,6 +1,7 @@
 package ch.epfl.cs107.icoop.area;
 
 import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
@@ -8,7 +9,7 @@ import ch.epfl.cs107.play.window.Window;
 /**
  * Base class for all the areas of ICoop
  */
-public abstract class ICoopArea extends Area {
+public abstract class ICoopArea extends Area implements ICoopRockAndObstacle {
     public static float DEFAULT_SCALE_FACTOR = 20.f;
     private float cameraScaleFactor = DEFAULT_SCALE_FACTOR;
     /**
@@ -30,7 +31,7 @@ public abstract class ICoopArea extends Area {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
-            setBehavior(new ICoopBehavior(window, getTitle()));
+            setBehavior(new ICoopBehavior(window, getTitle(), this));
             createArea();
             return true;
         }

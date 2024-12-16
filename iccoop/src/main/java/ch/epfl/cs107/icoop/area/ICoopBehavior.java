@@ -1,30 +1,35 @@
 package ch.epfl.cs107.icoop.area;
 
-import ch.epfl.cs107.icoop.actor.Door;
-import ch.epfl.cs107.icoop.actor.ElementalWall;
-import ch.epfl.cs107.icoop.actor.ICoopPlayer;
-import ch.epfl.cs107.icoop.actor.Unstoppable;
+import ch.epfl.cs107.icoop.actor.*;
+import ch.epfl.cs107.icoop.area.maps.Arena;
 import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class ICoopBehavior extends AreaBehavior {
+    private ICoopRockAndObstacle rockAndObstacle;
     /**
      * Default ICoopBehavior Constructor
      *
      * @param window (Window), not null
      * @param name   (String): Name of the Behavior, not null
      */
-    public ICoopBehavior(Window window, String name) {
+    public ICoopBehavior(Window window, String name, ICoopRockAndObstacle rockAndObstacle) {
         super(window, name);
+        this.rockAndObstacle = rockAndObstacle;
         int height = getHeight();
         int width = getWidth();
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 ICoopCellType color = ICoopCellType.toType(getRGB(height - 1 - y, x));
                 setCell(x, y, new ICoopCell(x, y, color));
+
             }
         }
     }
@@ -79,6 +84,12 @@ public final class ICoopBehavior extends AreaBehavior {
         public ICoopCell(int x, int y, ICoopCellType type) {
             super(x, y);
             this.type = type;
+            if(type.equals(ICoopCellType.ROCK)){
+                rockAndObstacle.addRock(x, y);
+            }
+            if(type.equals(ICoopCellType.OBSTACLE)){
+                rockAndObstacle.addObstacle(x, y);
+            }
         }
 
         @Override
@@ -123,7 +134,6 @@ public final class ICoopBehavior extends AreaBehavior {
         }
 
         public boolean takeCellSpace(Interactable entity) {return false;}
-
     }
 }
 

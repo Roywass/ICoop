@@ -91,4 +91,13 @@ public final class OrbWay extends ICoopArea {
     }
 
 
+    @Override
+    public void addRock(int x, int y) {
+
+    }
+
+    @Override
+    public void addObstacle(int x, int y) {
+
+    }
 }

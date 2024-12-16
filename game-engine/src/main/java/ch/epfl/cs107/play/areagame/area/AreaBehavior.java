@@ -76,6 +76,7 @@ public abstract class AreaBehavior implements Interactable.Listener, Interactor.
     protected Cell getCell(int x, int y) {
     	return cells[x][y];
     }
+
     protected int getRGB(int r, int c) {
     	return behaviorMap.getRGB(r, c);
     }
