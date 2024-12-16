@@ -26,6 +26,7 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
     default void interactWith(Staff staff, boolean isCellInteraction){}
     default void interactWith(WaterProjectile waterProjectile, boolean isCellInteraction){}
     default void interactWith(FireProjectile fireProjectile, boolean isCellInteraction){}
+    default void interactWith(Key key, boolean isCellInteraction){}
 
 
 }

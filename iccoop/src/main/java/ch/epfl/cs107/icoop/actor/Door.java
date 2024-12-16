@@ -16,7 +16,7 @@ import java.util.List;
  */
 public class Door extends AreaEntity implements ICoopInteractionVisitor {
     private DiscreteCoordinates[] coordinates;
-    private Logic signal;
+    protected Logic signal;
     private List<DiscreteCoordinates> otherCell;
     private String destination;
 
@@ -28,6 +28,7 @@ public class Door extends AreaEntity implements ICoopInteractionVisitor {
         this.otherCell = otherCell;
     }
     public DiscreteCoordinates[] getCoordinates() {return coordinates;}
+
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
         List<DiscreteCoordinates> allCells = new ArrayList<>(otherCell);
@@ -43,6 +44,7 @@ public class Door extends AreaEntity implements ICoopInteractionVisitor {
     public boolean takeCellSpace() {
         return false;
     }
+
     @Override
     public boolean isCellInteractable() {
         return true;

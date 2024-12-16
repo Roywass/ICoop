@@ -76,9 +76,13 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private boolean needFlip;
     private Staff firestaff;
     private Staff waterstaff;
-    private StatePlayer state;
+    private StatePlayer state = StatePlayer.IDLE;
     private int timerSword =-1;
     private int timerStaff =-1;
+    final Vector anchorStaff = new Vector(-.5f, -.20f);
+    final Orientation[] ordersStaff = {DOWN , UP, RIGHT , LEFT};
+    final Vector anchorSword = new Vector(-.5f, 0);
+    final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
 
 
     public enum StatePlayer {
@@ -113,34 +117,22 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         sprite = new Sprite(spriteName, 1.f, 1.f, this);
         currentAnimation = new OrientedAnimation(spriteName, 4, this , anchor , orders , 4, 1, 2, 16, 32, true);
 
-        final Vector anchorSword = new Vector(-.5f, 0);
-        final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
+
 
         if(element == Element.FIRE) {
             swordAnimation =  new OrientedAnimation("icoop/player.sword", SWORD_ANIMATION_DURATION , this , anchorSword , ordersSword , 4, 2, 2, 32, 32);
+            staffAnimation = new OrientedAnimation("icoop/player2.staff_fire" , STAFF_ANIMATION_DURATION , this , anchorStaff , ordersStaff , 4, 2, 2, 32, 32);
+            this.playerKeyBindings = KeyBindings.RED_PLAYER_KEY_BINDINGS;
+            this.needFlip = true;
+
         }
         else if(element == Element.WATER) {
             swordAnimation =  new OrientedAnimation("icoop/player2.sword", SWORD_ANIMATION_DURATION , this , anchorSword , ordersSword , 4, 2, 2, 32, 32);
-        }
-
-        final Vector anchorStaff = new Vector(-.5f, -.20f);
-        final Orientation[] ordersStaff = {DOWN , UP, RIGHT , LEFT};
-
-        if(element == Element.FIRE) {
             staffAnimation = new OrientedAnimation("icoop/player.staff_water" , STAFF_ANIMATION_DURATION , this , anchorStaff , ordersStaff , 4, 2, 2, 32, 32);
-        }
-        else if(element == Element.WATER) {
-            staffAnimation = new OrientedAnimation("icoop/player2.staff_water" , STAFF_ANIMATION_DURATION , this , anchorStaff , ordersStaff , 4, 2, 2, 32, 32);
-        }
-
-        if(element == Element.FIRE){
-            this.playerKeyBindings = KeyBindings.RED_PLAYER_KEY_BINDINGS;
-            this.needFlip = true;
-        }
-        else if (element == Element.WATER) {
             this.playerKeyBindings = KeyBindings.BLUE_PLAYER_KEY_BINDINGS;
             this.needFlip = false;
         }
+
         this.handler = new ICoopPlayerIntercationHandler();
         health = new Health(this , Transform.I.translated(0, 1.75f), MAX_LIFE ,
                 true);
@@ -198,6 +190,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                             firestaff.fireProjectile();
                         }
                         setTimerStaff();
+                        resetStaffMotion();
                     }
                     break;
                 case WATERSTAFF:
@@ -209,6 +202,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                             waterstaff.waterProjectile();
                         }
                         setTimerStaff();
+                        resetStaffMotion();
                     }
                     break;
                 case SWORD:
@@ -216,47 +210,50 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                         setStatePlayer(StatePlayer.SWORD);
                         damageType = DAMAGE_TYPE.PHYSICAL;
                         setTimerSword();
+                        resetSwordMotion();
                     }
                     break;
             }
         }
+
+
+        if(state == StatePlayer.IDLE){
+            moveIfPressed(Orientation.LEFT, keyboard.get(playerKeyBindings.left()));
+            moveIfPressed(UP, keyboard.get(playerKeyBindings.up()));
+            moveIfPressed(RIGHT, keyboard.get(playerKeyBindings.right()));
+            moveIfPressed(DOWN, keyboard.get(playerKeyBindings.down()));
+            if(isDisplacementOccurs()){
+                currentAnimation.update(deltaTime);
+            }
+            else{
+                resetMotion();
+            }
+        }
+
+
+        if(timerImmune <= 0){
+            setIsImmune(false);
+        }
+        if(timerSword <= 0 && damageType == DAMAGE_TYPE.PHYSICAL) {
+            setStatePlayer(StatePlayer.IDLE);
+            damageType = null;
+        }
+        else if (timerStaff <= 0 && (damageType == DAMAGE_TYPE.WATER || damageType == DAMAGE_TYPE.FIRE)) {
+            setStatePlayer(StatePlayer.IDLE);
+            damageType = null;
+        } else{
+            swordAnimation.update(deltaTime);
+            staffAnimation.update(deltaTime);
+        }
+        System.out.println(state);
+
+
 
         if(!onPressurePlate && thePressurePlate != null){
             thePressurePlate.activateWalls();
         }
         clearOnPressurePlate();
 
-        moveIfPressed(Orientation.LEFT, keyboard.get(playerKeyBindings.left()));
-        moveIfPressed(UP, keyboard.get(playerKeyBindings.up()));
-        moveIfPressed(RIGHT, keyboard.get(playerKeyBindings.right()));
-        moveIfPressed(DOWN, keyboard.get(playerKeyBindings.down()));
-        if(isDisplacementOccurs()){
-            currentAnimation.update(deltaTime);
-        }
-        else{
-            resetMotion();
-        }
-
-        if (timerStaff > 0 || state == StatePlayer.STAFF) {
-            animation = staffAnimation;
-        } else if (timerSword > 0 || state == StatePlayer.SWORD) {
-            animation = swordAnimation;
-        } else {
-            animation = currentAnimation;
-        }
-        animation.update(deltaTime);
-
-        if(timerImmune <= 0){
-            setIsImmune(false);
-        }
-        if(timerSword <= 0){
-            setStatePlayer(StatePlayer.IDLE);
-        } else if(timerStaff <= 0){
-            setStatePlayer(StatePlayer.IDLE);
-        }
-
-        System.out.println(state);
-        System.out.println(wantsViewInteraction());
         drawIsImmune = false;
         super.update(deltaTime);
     }
@@ -266,11 +263,11 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     }
 
     public void setTimerStaff(){
-        timerStaff = STAFF_ANIMATION_DURATION;
+        timerStaff = STAFF_ANIMATION_DURATION * 5;
     }
 
     public void setTimerSword(){
-        timerSword = SWORD_ANIMATION_DURATION;
+        timerSword = SWORD_ANIMATION_DURATION * 5;
     }
 
     public Element damageToElement(DAMAGE_TYPE damageType){
@@ -304,6 +301,26 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         }
     }
 
+    public void resetSwordMotion(){
+        if(element.equals(Element.WATER)){
+            swordAnimation =  new OrientedAnimation("icoop/player2.sword", SWORD_ANIMATION_DURATION , this , anchorSword , ordersSword , 4, 2, 2, 32, 32);
+        }
+        else if(element.equals(Element.FIRE)){
+            swordAnimation =  new OrientedAnimation("icoop/player.sword", SWORD_ANIMATION_DURATION , this , anchorSword , ordersSword , 4, 2, 2, 32, 32);
+        }
+
+    }
+
+    public void resetStaffMotion(){
+        if(element.equals(Element.WATER)){
+            staffAnimation = new OrientedAnimation("icoop/player2.staff_water" , STAFF_ANIMATION_DURATION , this , anchorStaff , ordersStaff , 4, 2, 2, 32, 32);
+        }
+        else if(element.equals(Element.FIRE)){
+            staffAnimation = new OrientedAnimation("icoop/player.staff_fire" , STAFF_ANIMATION_DURATION , this , anchorStaff , ordersStaff , 4, 2, 2, 32, 32);
+
+        }
+    }
+
     @Override
     public boolean canTakeDamages(DAMAGE_TYPE damageType) {
         if(damageToElement(damageType) == element){
@@ -330,11 +347,16 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
      */
     @Override
     public void draw(Canvas canvas) {
-        if(useitem && (currentItem == ICoopItem.SWORD || currentItem == ICoopItem.WATERSTAFF || currentItem == ICoopItem.FIRESTAFF)) {
-            animation.draw(canvas);
-        } else if (timerImmune >= 0 && timerImmune % 6 == 0 ){
+        if( damageType == DAMAGE_TYPE.PHYSICAL) {
+            swordAnimation.draw(canvas);
+        }
+        else if(damageType == DAMAGE_TYPE.FIRE || damageType == DAMAGE_TYPE.WATER){
+            staffAnimation.draw(canvas);
+        }
+        else if (timerImmune >= 0 && timerImmune % 6 == 0 ){
             currentAnimation.draw(canvas);
-        } else if (timerImmune <= 0) {
+        }
+        else if (timerImmune <= 0) {
             currentAnimation.draw(canvas);
         }
         health.draw(canvas);
@@ -543,7 +565,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
-            if (!hellSkull.getIsImmune() && hellSkull.canTakeDamages(damageType) && getCurrentCells() != hellSkull.getCurrentCells()) {
+            if (!hellSkull.getIsImmune() && hellSkull.canTakeDamages(damageType)) {
                 hellSkull.getHealth().decrease(2);
                 hellSkull.setIsImmune(true);
             }

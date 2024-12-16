@@ -43,9 +43,6 @@ public class Staff extends ElementalItem implements ICoopInteractionVisitor {
     }
     @Override
     public void update(float deltaTime) {
-
-
-
         animation.update(deltaTime);
         super.update(deltaTime);
     }

@@ -26,6 +26,7 @@ public final class Maze extends ICoopArea{
     private PressurePlate pressurePlate1;
     private List<ElementalWall> linkedWallsFire2;
     private PressurePlate pressurePlate2;
+    List<DiscreteCoordinates> doorOtherCell;
 
     /**
      * @return the player's spawn position in the area
@@ -40,6 +41,13 @@ public final class Maze extends ICoopArea{
 
         registerActor(new Background(this));
         registerActor(new Foreground(this));
+
+        DiscreteCoordinates [] coords = {new DiscreteCoordinates(4,5), new DiscreteCoordinates(14,15)};
+        doorOtherCell = List.of(new DiscreteCoordinates(19, 7));
+        registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(19, 6), "Arena", Logic.TRUE, coords, doorOtherCell));
+
+        registerActor(new Explosives(this, Orientation.DOWN, new DiscreteCoordinates(19,6)));
+
         registerActor(new Explosives(this, Orientation.DOWN, new DiscreteCoordinates(6,25)));
 
         registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(4,35),Logic.TRUE, "water_wall" ));
