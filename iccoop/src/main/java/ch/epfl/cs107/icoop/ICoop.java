@@ -107,6 +107,7 @@ public class ICoop extends AreaGame implements DialogHandler {
             super.update(deltaTime);
             verif = false;
         }
+
         else {
             if (!(dialogActif == null)) {
                 dialogActif.draw(getWindow());

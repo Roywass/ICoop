@@ -16,6 +16,7 @@ import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.signal.logic.Logic;
+import ch.epfl.cs107.play.signal.logic.Or;
 import ch.epfl.cs107.play.window.Button;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
@@ -83,6 +84,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     final Orientation[] ordersStaff = {DOWN , UP, RIGHT , LEFT};
     final Vector anchorSword = new Vector(-.5f, 0);
     final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
+    private boolean canPublish = true;
 
 
     public enum StatePlayer {
@@ -224,10 +226,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             moveIfPressed(DOWN, keyboard.get(playerKeyBindings.down()));
             if(isDisplacementOccurs()){
                 currentAnimation.update(deltaTime);
+
             }
             else{
                 resetMotion();
             }
+            canPublish = true;
         }
 
 
@@ -432,6 +436,11 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             }
         }
     }
+    public void forcedMove(Orientation orientation) {
+        orientate(orientation);
+        move(MOVE_DURATION);
+
+    }
 
     /**
      * Leave an area by unregister this player
@@ -498,6 +507,13 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     public void clearPressurePlate(){
         thePressurePlate = null;
     }
+    public boolean getCanPublish(){
+        return canPublish;
+    }
+    public void setCanPublish(boolean canPublish) {
+        this.canPublish = canPublish;
+    }
+
     private class ICoopPlayerIntercationHandler implements ICoopInteractionVisitor {
 
         @Override
@@ -506,6 +522,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 passedDoor = door;
                 inDoor = true;
             }
+
         }
 
         @Override
@@ -577,6 +594,14 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             if(key.getElement() == element){
                 key.leaveArea();
                 key.setLogic(Logic.TRUE);
+            }
+        }
+
+        @Override
+        public void interactWith(DoorDialog doorDialog, boolean isCellInteraction) {
+            if(canPublish){
+                dialog.publish(doorDialog.getDialogue());
+                canPublish = false;
             }
         }
     }
