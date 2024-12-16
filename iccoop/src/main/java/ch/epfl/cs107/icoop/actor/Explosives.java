@@ -196,26 +196,5 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
                 }
             }
         }
-        @Override
-        public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
-            if(hasExploded) {
-                 hellskullICoop = hellSkull;
-                if(!hellskullICoop.getIsImmune()) {
-                    hellskullICoop.getHealth().decrease(2);
-                    hellskullICoop.setIsImmune(true);
-                }
-            }
-        }
-
-        @Override
-        public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
-            if(hasExploded) {
-                bombFoeICoop = bombFoe;
-                if(!bombFoeICoop.getIsImmune() && bombFoeICoop.getStateFoe() != BombFoe.StateFoe.PROTECT ) {
-                    bombFoeICoop.getHealth().decrease(2);
-                    bombFoeICoop.setIsImmune(true);
-                }
-            }
-        }
     }
 }

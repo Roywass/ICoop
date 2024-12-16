@@ -78,6 +78,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private Staff waterstaff;
     private StatePlayer state;
     private int timerSword =-1;
+    private int timerStaff =-1;
 
 
     public enum StatePlayer {
@@ -108,7 +109,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         this.dialog = dialog;
         this.element = element;
         this.hp = 10;
-        this.state = StatePlayer.IDLE;
 
         sprite = new Sprite(spriteName, 1.f, 1.f, this);
         currentAnimation = new OrientedAnimation(spriteName, 4, this , anchor , orders , 4, 1, 2, 16, 32, true);
@@ -162,6 +162,9 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     @Override
     public void update(float deltaTime) {
 
+        timerImmune -= deltaTime;
+        timerSword -= deltaTime;
+        timerStaff -= deltaTime;
 
         Keyboard keyboard = getOwnerArea().getKeyboard();
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
@@ -172,7 +175,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             switchItem();
         }
 
-        if(useitem){
+        if(useitem && getStatePlayer() == StatePlayer.IDLE){
             switch (currentItem){
                 case EXPLOSIVES :
                     if(inventory.contains(ICoopItem.EXPLOSIVES)){
@@ -185,52 +188,37 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                             bombActivated.isActivated();
                         }
                     }
+                    break;
                 case FIRESTAFF:
                     if(inventory.contains(ICoopItem.FIRESTAFF)){
-                        firestaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.FIRE);
-                        setStatePlayer(StatePlayer.STAFF);
-
-                    }
-                case WATERSTAFF:
-                    if(inventory.contains(ICoopItem.WATERSTAFF)){
-                        waterstaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.WATER);
                         setStatePlayer(StatePlayer.STAFF);
                         damageType = DAMAGE_TYPE.FIRE;
-                        firestaff.fireProjectile();
-                        setStatePlayer(StatePlayer.STAFF);
-                        animation = staffAnimation;
+                        firestaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.FIRE);
+                        if (currentItem == ICoopItem.FIRESTAFF){
+                            firestaff.fireProjectile();
+                        }
+                        setTimerStaff();
                     }
+                    break;
+                case WATERSTAFF:
+                    if(inventory.contains(ICoopItem.WATERSTAFF)){
+                        setStatePlayer(StatePlayer.STAFF);
+                        damageType = DAMAGE_TYPE.WATER;
+                        waterstaff = new Staff(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates(), Element.WATER);
+                        if (currentItem == ICoopItem.WATERSTAFF){
+                            waterstaff.waterProjectile();
+                        }
+                        setTimerStaff();
+                    }
+                    break;
                 case SWORD:
                     if(inventory.contains(ICoopItem.SWORD)){
                         setStatePlayer(StatePlayer.SWORD);
                         damageType = DAMAGE_TYPE.PHYSICAL;
                         setTimerSword();
-                        animation = swordAnimation;
-
                     }
+                    break;
             }
-
-            if(getStatePlayer() == StatePlayer.IDLE) {
-                if (currentItem == ICoopItem.SWORD) {
-                    setStatePlayer(StatePlayer.SWORD);
-                    damageType = DAMAGE_TYPE.PHYSICAL;
-                    animation = swordAnimation;
-                    animation.update(deltaTime);
-                } else if (currentItem == ICoopItem.FIRESTAFF) {
-                    damageType = DAMAGE_TYPE.FIRE;
-                    firestaff.fireProjectile();
-                    setStatePlayer(StatePlayer.STAFF);
-                    animation = staffAnimation;
-                    animation.update(deltaTime);
-                } else if(currentItem == ICoopItem.WATERSTAFF) {
-                    damageType = DAMAGE_TYPE.WATER;
-                    waterstaff.waterProjectile();
-                    setStatePlayer(StatePlayer.STAFF);
-                    animation = staffAnimation;
-                    animation.update(deltaTime);
-                }
-            }
-            animation.update(deltaTime);
         }
 
         if(!onPressurePlate && thePressurePlate != null){
@@ -249,20 +237,36 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             resetMotion();
         }
 
-        timerImmune -= deltaTime;
+        if (timerStaff > 0 || state == StatePlayer.STAFF) {
+            animation = staffAnimation;
+        } else if (timerSword > 0 || state == StatePlayer.SWORD) {
+            animation = swordAnimation;
+        } else {
+            animation = currentAnimation;
+        }
+        animation.update(deltaTime);
+
         if(timerImmune <= 0){
             setIsImmune(false);
         }
         if(timerSword <= 0){
             setStatePlayer(StatePlayer.IDLE);
+        } else if(timerStaff <= 0){
+            setStatePlayer(StatePlayer.IDLE);
         }
-        timerSword -= deltaTime;
-        super.update(deltaTime);
+
+        System.out.println(state);
+        System.out.println(wantsViewInteraction());
         drawIsImmune = false;
+        super.update(deltaTime);
     }
 
     public ICoopItem getCurrentItem(){
         return currentItem;
+    }
+
+    public void setTimerStaff(){
+        timerStaff = STAFF_ANIMATION_DURATION;
     }
 
     public void setTimerSword(){
@@ -333,7 +337,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         } else if (timerImmune <= 0) {
             currentAnimation.draw(canvas);
         }
-
         health.draw(canvas);
         playerGui.draw(canvas);
     }
@@ -370,7 +373,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
     @Override
     public boolean wantsViewInteraction(){
-        if(useitem && state == StatePlayer.SWORD){
+        if(timerSword > 0){
             return true;
         }
         return false;
@@ -474,29 +477,30 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     public void clearPressurePlate(){
         thePressurePlate = null;
     }
-    private class ICoopPlayerIntercationHandler implements ICoopInteractionVisitor{
+    private class ICoopPlayerIntercationHandler implements ICoopInteractionVisitor {
 
         @Override
-        public void interactWith(Door door, boolean isCellInteraction){
+        public void interactWith(Door door, boolean isCellInteraction) {
             passedDoor = door;
             inDoor = true;
         }
+
         @Override
-        public void interactWith(Explosives explosives, boolean isCellInteraction){
+        public void interactWith(Explosives explosives, boolean isCellInteraction) {
             bombActivated = explosives;
-            System.out.println("aaaaaaa");
-            if(isCellInteraction){
+            if (isCellInteraction) {
                 bombActivated.leaveArea();
                 inventory.addPocketItem(ICoopItem.EXPLOSIVES, 1);
             }
-            if(useitem && getStatePlayer() ==StatePlayer.SWORD){
+            if (useitem && getStatePlayer() == StatePlayer.SWORD) {
                 bombIsActivated = true;
                 bombActivated.isActivated();
             }
         }
+
         @Override
         public void interactWith(Orb orb, boolean isCellInteraction) {
-            if(canCollectItem(orb)){
+            if (canCollectItem(orb)) {
                 orb.leaveArea();
                 dialog.publish(orb.getDialogue());
                 orbCollected = true;
@@ -518,32 +522,31 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(Staff staff, boolean isCellInteraction) {
-            if(staff.getElement().equals(element)){
+            if (staff.getElement().equals(element)) {
                 staff.leaveArea();
-                if(staff.getElement().equals(Element.FIRE)){
+                if (staff.getElement().equals(Element.FIRE)) {
                     inventory.addPocketItem(ICoopItem.FIRESTAFF, 1);
-                }
-                else if(staff.getElement().equals(Element.WATER)){
+                } else if (staff.getElement().equals(Element.WATER)) {
                     waterstaff = staff;
                     inventory.addPocketItem(ICoopItem.WATERSTAFF, 1);
                 }
             }
-
         }
 
         @Override
         public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
-            if(!bombFoe.getIsImmune() && bombFoe.getStateFoe() != BombFoe.StateFoe.PROTECT && bombFoe.canTakeDamages(damageType)) {
+            if (!bombFoe.getIsImmune() && bombFoe.getStateFoe() != BombFoe.StateFoe.PROTECT && bombFoe.canTakeDamages(damageType)) {
                 bombFoe.getHealth().decrease(2);
                 bombFoe.setIsImmune(true);
-            }}
+            }
         }
 
         @Override
         public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
-                if(!hellSkull.getIsImmune() && hellSkull.canTakeDamages(damageType)) {
-                    hellSkull.getHealth().decrease(2);
-                    hellSkull.setIsImmune(true);
+            if (!hellSkull.getIsImmune() && hellSkull.canTakeDamages(damageType) && getCurrentCells() != hellSkull.getCurrentCells()) {
+                hellSkull.getHealth().decrease(2);
+                hellSkull.setIsImmune(true);
             }
         }
+    }
 }

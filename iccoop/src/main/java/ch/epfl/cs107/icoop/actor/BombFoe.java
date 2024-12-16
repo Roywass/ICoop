@@ -35,6 +35,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     private final static int MOVE_DURATION = 18;
 
     private OrientedAnimation animation;
+    private OrientedAnimation currentAnimation;
     private OrientedAnimation animationProtect;
     private Orientation orientation = Orientation.DOWN;
     private Vector foePosition;
@@ -45,6 +46,8 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     private int timer = -1;
     private boolean immune = false;
 
+    private DiscreteCoordinates foeCoord;
+
     public BombFoe(Area area, Orientation orientation, DiscreteCoordinates position){
         super(area, orientation, position);
 
@@ -54,9 +57,9 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
         final Vector anchor = new Vector(-0.5f, 0);
         final Orientation[] orders = {DOWN , RIGHT , UP, LEFT};
 
-        animation = new OrientedAnimation("icoop/bombFoe", ANIMATION_DURATION/3, this , anchor , orders , 4, 2, 2, 32, 32, true);
+        currentAnimation = new OrientedAnimation("icoop/bombFoe", ANIMATION_DURATION/3, this , anchor , orders , 4, 2, 2, 32, 32, true);
         animationProtect = new OrientedAnimation("icoop/bombFoe.protecting", ANIMATION_DURATION/3, this , anchor , orders , 4, 2, 2, 32, 32, false);
-
+        animation = currentAnimation;
     }
 
     private void setStateFoe(StateFoe stateFoe) {
@@ -72,6 +75,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
         timer -= deltaTime;
 
         foePosition = getPosition();
+        foeCoord = getCurrentMainCellCoordinates().jump(getOrientation().toVector().mul(2));
 
         if(timer <= 0 && !getIsImmune()){
             switch(stateFoe){
@@ -83,19 +87,26 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
                 case ATTACK:
                     speedFactor = 3;
-                    moveCible();
                     Explosives explosives = new Explosives(getOwnerArea(), Orientation.UP, getFieldOfViewCells().get(0));
-                    if(playerICoop!= null && distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= 3 && getOwnerArea().canEnterAreaCells(explosives, getFieldOfViewCells())){
+                    if(playerICoop!= null && distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= 2 && getOwnerArea().canEnterAreaCells(explosives, getFieldOfViewCells())){
                         getOwnerArea().registerActor(explosives);
                         explosives.isActivated();
                         animation = animationProtect;
                         animation.update(deltaTime);
                         setStateFoe(StateFoe.PROTECT);
+                        timer = 55;
+                        playerICoop = null;
 
+                    } else {
+                        moveCible();
                     }
                     break;
 
                 case PROTECT:
+                    animation = currentAnimation;
+                    animation.update(deltaTime);
+                    speedFactor = 1;
+                    moveRandom();
                     playerICoop = null;
                     timer = RandomGenerator.getInstance().nextInt(120 - 72 + 1) + 72;
                     setStateFoe(StateFoe.IDLE);
@@ -228,15 +239,19 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
     @Override
     public boolean canTakeDamages(DAMAGE_TYPE damageType) {
-        return true;
+        return (damageType == DAMAGE_TYPE.PHYSICAL || damageType == DAMAGE_TYPE.FIRE);
     }
+
 
     private class BombFoeIntercationHandler implements ICoopInteractionVisitor {
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
-            setStateFoe(StateFoe.ATTACK);
+            if(stateFoe != StateFoe.PROTECT) {
+                setStateFoe(StateFoe.ATTACK);
+            }
+
         }
     }
 }

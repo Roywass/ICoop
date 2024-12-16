@@ -32,20 +32,18 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
         super(area, orientation, position);
         this.hp = MAX_LIFE;
 
-        animationDead = new Animation("icoop/vanish", 7, 2, 2, this , 32, 32, new
-                Vector(-0.5f, 0f), ANIMATION_DURATION/7, false);
+        animationDead = new Animation("icoop/vanish", 7, 2, 2, this, 64, 64, new Vector(-0.5f, 0f), ANIMATION_DURATION / 30, false); // Animation plus lente avec une durée de frame plus grande
+        animationDead.setSpeedFactor(1);
+
 
         health = new Health(this , Transform.I.translated(0, 1.75f), MAX_LIFE , false);
     }
 
     @Override
     public void update(float deltaTime) {
-        if(hp <= 0) {
-            animation = animationDead;
-            this.leaveArea();
-        }
 
         timerImmune -= deltaTime;
+
         if(timerImmune <= 0){
             setIsImmune(false);
         }

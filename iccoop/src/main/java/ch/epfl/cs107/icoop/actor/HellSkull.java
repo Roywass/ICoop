@@ -68,17 +68,6 @@ public class HellSkull extends Foe implements ICoopInteractionVisitor, Interacto
         super.draw(canvas);
     }
 
-    @Override
-    public boolean canTakeDamages(DAMAGE_TYPE damageType) {
-        if(damageType == DAMAGE_TYPE.FIRE){
-            return false;
-        }
-        else{
-            return true;
-        }
-    }
-
-
     private void fire() {
         DiscreteCoordinates firePosition = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
 
@@ -134,6 +123,11 @@ public class HellSkull extends Foe implements ICoopInteractionVisitor, Interacto
     @Override
     public boolean wantsViewInteraction() {
         return false;
+    }
+
+    @Override
+    public boolean canTakeDamages(DAMAGE_TYPE damageType) {
+        return (damageType == DAMAGE_TYPE.PHYSICAL || damageType == DAMAGE_TYPE.WATER);
     }
 
     private class HellSkullIntercationHandler implements ICoopInteractionVisitor {
