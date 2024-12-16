@@ -37,8 +37,25 @@ public class Arena extends ICoopArea {
         DiscreteCoordinates [] coords = {new DiscreteCoordinates(9,8), new DiscreteCoordinates(9,10)};
         teleporterOtherCell = List.of(new DiscreteCoordinates(10,10));
 
+        keyCombined = new Logic() {
+            @Override
+            public boolean isOn() {
+                return keyRed.isOn() && keyBlue.isOn(); // Les deux clés doivent être activées
+            }
 
-        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,10), "Spawn", keyBlue, coords, teleporterOtherCell));
+            @Override
+            public boolean isOff() {
+                return !isOn();
+            }
+
+            @Override
+            public float getIntensity() {
+                return isOn() ? 1.0f : 0.0f;
+            }
+        };
+
+
+        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,10), "Spawn", keyCombined, coords, teleporterOtherCell));
     }
 
     @Override

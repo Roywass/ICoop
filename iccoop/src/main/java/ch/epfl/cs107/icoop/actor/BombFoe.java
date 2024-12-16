@@ -192,7 +192,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
     @Override
     public boolean isCellInteractable(){
-        return false;
+        return true;
     }
     @Override
     public boolean isViewInteractable(){
@@ -228,9 +228,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     }
 
     @Override
-    public boolean wantsCellInteraction() {
-        return false;
-    }
+    public boolean wantsCellInteraction() {return false;}
 
     @Override
     public boolean wantsViewInteraction() {

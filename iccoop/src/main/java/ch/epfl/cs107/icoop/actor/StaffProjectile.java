@@ -94,7 +94,7 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
 
     @Override
     public boolean wantsViewInteraction() {
-        return true;
+        return false;
     }
 
     private class StaffProjectileIntercationHandler implements ICoopInteractionVisitor {
@@ -131,20 +131,24 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
         @Override
         public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
             hellSkullICoop = hellSkull;
+            leaveArea();
             if(!hellSkullICoop.getIsImmune() &&  hellSkullICoop.canTakeDamages(damageType)) {
                 hellSkullICoop.getHealth().decrease(1);
                 hellSkullICoop.setIsImmune(true);
-                leaveArea();
+
             }
         }
 
         @Override
         public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
             bombFoeICoop = bombFoe;
+            leaveArea();
+            System.out.println("bite");
             if(!bombFoeICoop.getIsImmune() &&  bombFoeICoop.canTakeDamages(damageType)) {
+                System.out.println("yallah");
                 bombFoeICoop.getHealth().decrease(1);
                 bombFoeICoop.setIsImmune(true);
-                leaveArea();
+
             }
         }
     }
