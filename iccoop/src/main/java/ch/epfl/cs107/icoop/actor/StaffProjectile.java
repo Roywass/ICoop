@@ -13,22 +13,34 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FireProjectile extends Projectile implements ICoopInteractionVisitor, Interactor {
+public class StaffProjectile extends Projectile implements ICoopInteractionVisitor, Interactor {
 
     private Animation animation;
     private ICoopPlayer playerICoop;
+    private HellSkull hellSkullICoop;
+    private BombFoe bombFoeICoop;
     private Rock brokenRock;
     private Explosives bombActivated;
     private final static int ANIMATION_DURATION = 12;
-    private FireProjectileIntercationHandler handler;
+    private StaffProjectileIntercationHandler handler;
     private DamageType.DAMAGE_TYPE damageType = DamageType.DAMAGE_TYPE.FIRE;
+    private ElementalEntity.Element element;
 
-    public FireProjectile(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist) {
+    public StaffProjectile(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist, ElementalEntity.Element element) {
         super(area, orientation, position, speed, maxDist);
 
-        this.handler = new FireProjectileIntercationHandler();
+        this.element = element;
+        this.handler = new StaffProjectileIntercationHandler();
 
-        animation =  new Animation("icoop/magicFireProjectile" , 4, 1, 1, this , 32, 32, ANIMATION_DURATION/4, true);
+        if(element == ElementalEntity.Element.FIRE) {
+            animation =  new Animation("icoop/magicFireProjectile" , 4, 1, 1, this , 32, 32, ANIMATION_DURATION/4, true);
+            damageType = DamageType.DAMAGE_TYPE.FIRE;
+
+        } else if (element == ElementalEntity.Element.WATER) {
+            animation =  new Animation("icoop/magicWaterProjectile" , 4, 1, 1, this , 32, 32, ANIMATION_DURATION/4, true);
+            damageType = DamageType.DAMAGE_TYPE.WATER;
+
+        }
     }
 
     @Override
@@ -85,7 +97,7 @@ public class FireProjectile extends Projectile implements ICoopInteractionVisito
         return true;
     }
 
-    private class FireProjectileIntercationHandler implements ICoopInteractionVisitor {
+    private class StaffProjectileIntercationHandler implements ICoopInteractionVisitor {
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
@@ -94,7 +106,6 @@ public class FireProjectile extends Projectile implements ICoopInteractionVisito
             if(!playerICoop.getIsImmune() &&  playerICoop.canTakeDamages(damageType) && !playerICoop.getOrbCollected()) {
                 playerICoop.getHealth().decrease(1);
                 playerICoop.setIsImmune(true);
-
             }
         }
 
@@ -104,7 +115,6 @@ public class FireProjectile extends Projectile implements ICoopInteractionVisito
             leaveArea();
             if(isCellInteractable()) {
                 bombActivated.isActivated();
-
                 if(bombActivated.gethasExploded()) {
                     bombActivated.leaveArea();
                 }
@@ -117,5 +127,26 @@ public class FireProjectile extends Projectile implements ICoopInteractionVisito
             brokenRock = rock;
             brokenRock.leaveArea();
         }
+
+        @Override
+        public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
+            hellSkullICoop = hellSkull;
+            if(!hellSkullICoop.getIsImmune() &&  hellSkullICoop.canTakeDamages(damageType)) {
+                hellSkullICoop.getHealth().decrease(1);
+                hellSkullICoop.setIsImmune(true);
+                leaveArea();
+            }
+        }
+
+        @Override
+        public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
+            bombFoeICoop = bombFoe;
+            if(!bombFoeICoop.getIsImmune() &&  bombFoeICoop.canTakeDamages(damageType)) {
+                bombFoeICoop.getHealth().decrease(1);
+                bombFoeICoop.setIsImmune(true);
+                leaveArea();
+            }
+        }
     }
 }
+
