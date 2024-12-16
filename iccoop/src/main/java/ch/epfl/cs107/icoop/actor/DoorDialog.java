@@ -11,21 +11,25 @@ import ch.epfl.cs107.play.signal.logic.Logic;
 import java.util.List;
 
 public class DoorDialog extends Door implements ICoopInteractionVisitor {
-    private Logic logicDialogue;
+    private Logic logicDialog;
+    private boolean isCompleted;
 
-    public DoorDialog(Area area, Orientation orientation, DiscreteCoordinates cellPrincipale, String destination, Logic signal, DiscreteCoordinates [] coordinates, List<DiscreteCoordinates> otherCell, Logic logicDialogue ) {
+    public DoorDialog(Area area, Orientation orientation, DiscreteCoordinates cellPrincipale, String destination, Logic signal, DiscreteCoordinates [] coordinates, List<DiscreteCoordinates> otherCell, Logic logicDialog ) {
         super(area, orientation, cellPrincipale, destination, signal, coordinates, otherCell);
-        this.logicDialogue = logicDialogue;
+        this.logicDialog = logicDialog;
     }
 
     public Dialog getDialogue() {
-        if(logicDialogue == Logic.FALSE) {
+        if(logicDialog == Logic.FALSE) {
             return new Dialog("key_required");
-
         }
         else {
             return new Dialog("victory");
         }
+    }
+
+    public void setLogicDialog(Logic logicDialog) {
+        this.logicDialog = logicDialog;
     }
 
     @Override

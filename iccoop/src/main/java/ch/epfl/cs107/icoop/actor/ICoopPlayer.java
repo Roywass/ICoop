@@ -84,7 +84,9 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     final Orientation[] ordersStaff = {DOWN , UP, RIGHT , LEFT};
     final Vector anchorSword = new Vector(-.5f, 0);
     final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
+    private DoorDialog doorDialogICoop;
     private boolean canPublish = true;
+    private int timerDialog = -1;
 
 
     public enum StatePlayer {
@@ -140,12 +142,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 true);
         this.inventory.addPocketItem(ICoopItem.EXPLOSIVES, 3);
         this.inventory.addPocketItem(ICoopItem.SWORD, 1);
-        inventoryList.add(ICoopItem.EXPLOSIVES);
         inventoryList.add(ICoopItem.SWORD);
-        inventoryList.add(ICoopItem.FIREKEY);
-        inventoryList.add(ICoopItem.WATERKEY);
         inventoryList.add(ICoopItem.FIRESTAFF);
         inventoryList.add(ICoopItem.WATERSTAFF);
+        inventoryList.add(ICoopItem.EXPLOSIVES);
+        inventoryList.add(ICoopItem.FIREKEY);
+        inventoryList.add(ICoopItem.WATERKEY);
         this.currentItem = inventoryList.get(pocketNumber);
         this.playerGui = new ICoopPlayerStatusGUI(this, needFlip);
     }
@@ -159,6 +161,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         timerImmune -= deltaTime;
         timerSword -= deltaTime;
         timerStaff -= deltaTime;
+        timerDialog -= deltaTime;
 
         Keyboard keyboard = getOwnerArea().getKeyboard();
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
@@ -249,7 +252,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             swordAnimation.update(deltaTime);
             staffAnimation.update(deltaTime);
         }
-
 
 
         if(!onPressurePlate && thePressurePlate != null){
@@ -599,9 +601,11 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(DoorDialog doorDialog, boolean isCellInteraction) {
-            if(canPublish){
+            doorDialogICoop = doorDialog;
+            if(canPublish && timerDialog <= 0){
                 dialog.publish(doorDialog.getDialogue());
                 canPublish = false;
+                timerDialog = 60;
             }
         }
     }

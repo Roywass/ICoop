@@ -55,7 +55,7 @@ public class Arena extends ICoopArea {
         };
 
 
-        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,10), "Spawn", keyCombined, coords, teleporterOtherCell));
+        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,11), "Spawn", keyCombined, coords, teleporterOtherCell));
     }
 
     @Override
