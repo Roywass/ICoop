@@ -48,30 +48,37 @@ public class HellSkull extends Foe implements ICoopInteractionVisitor, Interacto
     @Override
     public void update(float deltaTime) {
 
-        super.update(deltaTime);
-
         nextFireTime -= deltaTime;
 
-        if (nextFireTime <= 0) {
+        if (nextFireTime <= 0 && getHealth().isOn()) {
             fire();
             nextFireTime = RandomGenerator.getInstance().nextFloat(FIRE_MIN, FIRE_MAX);
         }
+        if(getHealth().isOff()){
+            if(!isDead){
+                setDeadTimer(10);
+                setIsDead(true);
+            }
+        }
+
+        super.update(deltaTime);
     }
 
     @Override
     public void draw(Canvas canvas) {
+        if(getHealth().isOn()){
         if(timerImmune >= 0 && timerImmune % 6 == 0 ){
             orientedAnimation.draw(canvas);
         } else if (timerImmune <= 0) {
             orientedAnimation.draw(canvas);
-        }
+        }}
         super.draw(canvas);
     }
 
     private void fire() {
         DiscreteCoordinates firePosition = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
 
-        Fire fire = new Fire(getOwnerArea(), getOrientation(), firePosition, 1, 5);
+        Fire fire = new Fire(getOwnerArea(), getOrientation(), firePosition, 6, 5);
 
         getOwnerArea().registerActor(fire);
     }

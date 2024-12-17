@@ -22,19 +22,19 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
     private Health health;
     private final static int MAX_LIFE = 4;
     private Animation animation;
-    private Animation animationDead;
+    protected Animation animationDead;
     private final static int ANIMATION_DURATION = 12;
     protected int timerImmune = -1;
     protected boolean isImmune = false;
+    protected int deadTimer = -1;
+    protected boolean isDead = false;
 
 
     public Foe(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
         this.hp = MAX_LIFE;
 
-        animationDead = new Animation("icoop/vanish", 7, 2, 2, this, 64, 64, new Vector(-0.5f, 0f), ANIMATION_DURATION / 30, false); // Animation plus lente avec une durée de frame plus grande
-        animationDead.setSpeedFactor(1);
-
+        animationDead = new Animation("icoop/vanish", 7, 2, 2, this, 32, 32, new Vector(-0.5f, 0f), ANIMATION_DURATION / 5, false);
 
         health = new Health(this , Transform.I.translated(0, 1.75f), MAX_LIFE , false);
     }
@@ -43,14 +43,18 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
     public void update(float deltaTime) {
 
         timerImmune -= deltaTime;
+        deadTimer -=deltaTime;
 
         if(timerImmune <= 0){
             setIsImmune(false);
         }
-
-        if(health.isOff()){
+        else if(deadTimer >= 0 && isDead){
+            animationDead.update(deltaTime);
+        }
+        if(deadTimer <= 0 && isDead){
             leaveArea();
         }
+
 
         super.update(deltaTime);
     }
@@ -110,6 +114,13 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
         return Collections.singletonList(getCurrentMainCellCoordinates());
+    }
+
+    public void setDeadTimer(int deadTimer) {
+        this.deadTimer = deadTimer;
+    }
+    public void setIsDead(boolean isDead) {
+        this.isDead = isDead;
     }
 }
 

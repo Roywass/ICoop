@@ -553,6 +553,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 orb.leaveArea();
                 dialog.publish(orb.getDialogue());
                 orbCollected = true;
+                orb.setLogicTrue();
             }
         }
 
@@ -575,8 +576,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 staff.leaveArea();
                 if (staff.getElement().equals(Element.FIRE)) {
                     inventory.addPocketItem(ICoopItem.FIRESTAFF, 1);
+                    staff.setLogicTrue();
                 } else if (staff.getElement().equals(Element.WATER)) {
                     waterstaff = staff;
+                    staff.setLogicTrue();
                     inventory.addPocketItem(ICoopItem.WATERSTAFF, 1);
                 }
             }
@@ -602,7 +605,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         public void interactWith(Key key, boolean isCellInteraction) {
             if(key.getElement() == element){
                 key.leaveArea();
-                key.setLogic(Logic.TRUE);
+                key.setLogicTrue();
             }
         }
 

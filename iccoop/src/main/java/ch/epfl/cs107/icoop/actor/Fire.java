@@ -36,7 +36,6 @@ public class Fire extends Projectile implements ICoopInteractionVisitor, Interac
     @Override
     public void draw(Canvas canvas) {
         animation.draw(canvas);
-        super.draw(canvas);
     }
 
     @Override
@@ -87,10 +86,11 @@ public class Fire extends Projectile implements ICoopInteractionVisitor, Interac
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
-            leaveArea();
-            if(!playerICoop.getIsImmune() && (playerICoop.getElement() != ElementalEntity.Element.FIRE || playerICoop.getElement() == ElementalEntity.Element.FIRE && !playerICoop.getOrbCollected())) {
+
+            if(!playerICoop.getIsImmune() && playerICoop.getElement() != ElementalEntity.Element.FIRE) {
                 playerICoop.getHealth().decrease(1);
                 playerICoop.setIsImmune(true);
+                leaveArea();
             }
         }
 

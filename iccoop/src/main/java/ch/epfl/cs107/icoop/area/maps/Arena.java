@@ -60,6 +60,7 @@ public class Arena extends ICoopArea {
     @Override
     public boolean isOn() {
         return keyBlue.isOn()&&keyRed.isOn();
+
     }
 
     @Override

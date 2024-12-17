@@ -45,13 +45,13 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
 
     @Override
     public void update(float deltaTime) {
+        animation.update(deltaTime);
         super.update(deltaTime);
     }
 
     @Override
     public void draw(Canvas canvas) {
         animation.draw(canvas);
-        super.draw(canvas);
     }
 
     @Override
@@ -102,8 +102,8 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
-            leaveArea();
-            if(!playerICoop.getIsImmune() &&  playerICoop.canTakeDamages(damageType) && !playerICoop.getOrbCollected()) {
+            if(!playerICoop.getIsImmune() &&  playerICoop.canTakeDamages(damageType)) {
+                leaveArea();
                 playerICoop.getHealth().decrease(1);
                 playerICoop.setIsImmune(true);
             }
@@ -130,21 +130,20 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
         @Override
         public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
             hellSkullICoop = hellSkull;
-            leaveArea();
             if(!hellSkullICoop.getIsImmune() &&  hellSkullICoop.canTakeDamages(damageType)) {
                 hellSkullICoop.getHealth().decrease(1);
                 hellSkullICoop.setIsImmune(true);
-
+                leaveArea();
             }
         }
 
         @Override
         public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
             bombFoeICoop = bombFoe;
-            leaveArea();
             if(!bombFoeICoop.getIsImmune() &&  bombFoeICoop.canTakeDamages(damageType)) {
                 bombFoeICoop.getHealth().decrease(1);
                 bombFoeICoop.setIsImmune(true);
+                leaveArea();
 
             }
         }

@@ -76,7 +76,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
         foePosition = getPosition();
         foeCoord = getCurrentMainCellCoordinates().jump(getOrientation().toVector().mul(2));
-
+        if(getHealth().isOn()){
         if(timer <= 0 && !getIsImmune() && getHealth().isOn()){
             switch(stateFoe){
                 case IDLE:
@@ -113,19 +113,25 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
                     break;
             }
         }
-        else if( getHealth().isOff()){
-
+            animation.update(deltaTime);
         }
-        animation.update(deltaTime);
+        else if( getHealth().isOff()){
+            if(!isDead){
+                setDeadTimer(10);
+                setIsDead(true);
+            }
+        }
         super.update(deltaTime);
     }
 
     @Override
     public void draw(Canvas canvas) {
+        if(getHealth().isOn()){
         if(timerImmune >= 0 && timerImmune % 6 == 0 ){
             animation.draw(canvas);
-        } else if (timerImmune <= 0) {
+        }else if (timerImmune <= 0) {
             animation.draw(canvas);
+        }
         }
         super.draw(canvas);
     }

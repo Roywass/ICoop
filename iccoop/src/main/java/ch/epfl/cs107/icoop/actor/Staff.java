@@ -50,7 +50,7 @@ public class Staff extends ElementalItem implements ICoopInteractionVisitor {
     public void fireProjectile() {
         DiscreteCoordinates firePosition = getCurrentMainCellCoordinates();
 
-        StaffProjectile fireProjectile = new StaffProjectile(getOwnerArea(), getOrientation(), firePosition, 0.3, 5, Element.FIRE);
+        StaffProjectile fireProjectile = new StaffProjectile(getOwnerArea(), getOrientation(), firePosition, 7, 5, Element.FIRE);
 
         getOwnerArea().registerActor(fireProjectile);
     }
@@ -58,7 +58,7 @@ public class Staff extends ElementalItem implements ICoopInteractionVisitor {
     public void waterProjectile() {
         DiscreteCoordinates waterPosition = getCurrentMainCellCoordinates();
 
-        StaffProjectile waterProjectile = new StaffProjectile(getOwnerArea(), getOrientation(), waterPosition, 0.3, 5, Element.WATER);
+        StaffProjectile waterProjectile = new StaffProjectile(getOwnerArea(), getOrientation(), waterPosition, 7, 5, Element.WATER);
 
         getOwnerArea().registerActor(waterProjectile);
     }

@@ -13,12 +13,12 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.Collections;
 import java.util.List;
 
-public abstract class Projectile extends MovableAreaEntity implements ICoopInteractionVisitor, Unstoppable {
+public class Projectile extends MovableAreaEntity implements ICoopInteractionVisitor, Unstoppable {
 
     private double speed;
     private int maxDist;
     private int remainingDist;
-
+    private static int MOVE_DURATION = 20;
 
     public Projectile(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist) {
         super(area, orientation, position);
@@ -30,12 +30,11 @@ public abstract class Projectile extends MovableAreaEntity implements ICoopInter
 
     @Override
     public void update(float deltaTime) {
-        if (remainingDist > 0) {
-            if(move((int) (deltaTime * speed))) {
+        if (remainingDist >= 0) {
+            if (move((int) (MOVE_DURATION / speed))) {
                 remainingDist--;
             }
-            else {
-                remainingDist = 0;
+            if(!isDisplacementOccurs()){
                 leaveArea();
             }
         }
