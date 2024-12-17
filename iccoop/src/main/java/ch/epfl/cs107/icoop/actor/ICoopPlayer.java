@@ -630,5 +630,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             coin.leaveArea();
             coinsDisplay.increase(coin.getAmount());
         }
+
+        @Override
+        public void interactWith(Buisson buisson, boolean isCellInteraction) {
+            buisson.leaveArea();
+        }
     }
 }
