@@ -88,7 +88,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private boolean canPublish = true;
     private int timerDialog = -1;
     private boolean verifDialogueFinale = false;
-    private CoinsDisplay coinsDisplay = new CoinsDisplay(100);
+    private CoinsDisplay coinsDisplay = new CoinsDisplay(300);
     private WoodDisplay woodDisplay = new WoodDisplay(0);
 
 
@@ -635,15 +635,17 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(PNJ pnj, boolean isCellInteraction) {
-            if(coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 250){
-                dialog.publish(pnj.getDialogueOui());
-                woodDisplay.setTotalWood(woodDisplay.getTotalWood() - 250);
-                coinsDisplay.setTotalCoins(coinsDisplay.getTotalCoins() - 200);
-            }
-            else {
+            if(timerDialog <= 0) {
                 dialog.publish(pnj.getDialogueNon());
+                timerDialog = 60;
+                if(coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 250){
+                    dialog.publish(pnj.getDialogueOui());
+                    woodDisplay.setTotalWood(woodDisplay.getTotalWood() - 250);
+                    coinsDisplay.setTotalCoins(coinsDisplay.getTotalCoins() - 200);
+                }
             }
         }
+
         @Override
         public void interactWith(Buisson buisson, boolean isCellInteraction) {
             buisson.setDeadTimer(5);

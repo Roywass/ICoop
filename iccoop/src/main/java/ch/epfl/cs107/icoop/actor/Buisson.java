@@ -57,7 +57,7 @@ public class Buisson extends AreaEntity implements Interactable, ICoopInteractio
 
         if(deadTimer <= 0 && isDead){
             leaveArea();
-            getOwnerArea().registerActor(new Branch(getOwnerArea(), Orientation.DOWN, getCurrentMainCellCoordinates(), 100));
+            getOwnerArea().registerActor(new Branch(getOwnerArea(), Orientation.DOWN, getCurrentMainCellCoordinates(), 300));
 
         }
         super.update(deltaTime);
