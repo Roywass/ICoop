@@ -13,7 +13,7 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.Collections;
 import java.util.List;
 
-public class Projectile extends MovableAreaEntity implements ICoopInteractionVisitor, Unstoppable {
+public abstract class Projectile extends MovableAreaEntity implements ICoopInteractionVisitor, Unstoppable {
 
     private double speed;
     private int maxDist;

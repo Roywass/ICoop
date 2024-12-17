@@ -67,9 +67,6 @@ public class Fire extends Projectile implements ICoopInteractionVisitor, Interac
     @Override
     public List<DiscreteCoordinates> getFieldOfViewCells() {
         List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.UP.toVector()));
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.DOWN.toVector()));
-        fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.LEFT.toVector()));
         fieldOfView.add(getCurrentMainCellCoordinates().jump(Orientation.RIGHT.toVector()));
         return fieldOfView;
     }
