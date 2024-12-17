@@ -15,7 +15,9 @@ import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.signal.logic.And;
 import ch.epfl.cs107.play.signal.logic.Logic;
+import ch.epfl.cs107.play.signal.logic.MultipleAnd;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
@@ -35,6 +37,9 @@ public class ICoop extends AreaGame implements DialogHandler {
     private boolean verif = true;
     private Door door;
     private Arena arena = new Arena();
+    private Maze maze = new Maze();
+    private OrbWay orbWay = new OrbWay();
+    private Spawn spawn = new Spawn(this, new MultipleAnd(arena, orbWay, maze ));
 
 
     /**
@@ -42,9 +47,9 @@ public class ICoop extends AreaGame implements DialogHandler {
      */
 
     private void createAreas() {
-        addArea(new Spawn(this, Logic.FALSE));
-        addArea(new OrbWay());
-        addArea(new Maze());
+        addArea(spawn);
+        addArea(orbWay);
+        addArea(maze);
         addArea(arena);
     }
 
@@ -80,6 +85,12 @@ public class ICoop extends AreaGame implements DialogHandler {
         }
         Keyboard keyboard = getCurrentArea().getKeyboard();
         if(keyboard.get(KeyBindings.RESET_GAME).isPressed()){
+            getCurrentArea().unregisterActor(playerFire);
+            getCurrentArea().unregisterActor(playerWater);
+            arena = new Arena();
+            maze = new Maze();
+            orbWay = new OrbWay();
+            spawn = new Spawn(this, new MultipleAnd(arena, orbWay, maze ));
             begin(getWindow(), getFileSystem());
             verif = true;
         }
@@ -105,9 +116,11 @@ public class ICoop extends AreaGame implements DialogHandler {
         float cameraScaleFactor = (float) Math.max(DEFAULT_SCALE_FACTOR, DEFAULT_SCALE_FACTOR * 0.75 + distance / 2);
         setCameraScaleFactor(cameraScaleFactor);
 
-        if (verif){
+        if (verif || playerFire.getDialogueFin() || playerWater.getDialogueFin()) {
             super.update(deltaTime);
             verif = false;
+            playerFire.clearDialogueFin();
+            playerWater.clearDialogueFin();
         }
 
         else {

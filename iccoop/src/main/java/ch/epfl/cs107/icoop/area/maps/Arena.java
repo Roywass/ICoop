@@ -17,6 +17,8 @@ public class Arena extends ICoopArea {
     List<DiscreteCoordinates> teleporterOtherCell;
     private Logic keyCombined;
     private And keyCombinedAnd;
+    Key keyRed = new Key(this, Orientation.DOWN,new DiscreteCoordinates(9,16), ElementalEntity.Element.FIRE);
+    Key keyBlue =new Key(this, Orientation.DOWN, new DiscreteCoordinates(9,4), ElementalEntity.Element.WATER);
 
 
     @Override
@@ -30,14 +32,11 @@ public class Arena extends ICoopArea {
         registerActor(new Background(this));
         registerActor(new Foreground(this));
 
-        Key keyRed = new Key(this, Orientation.DOWN,new DiscreteCoordinates(9,16), ElementalEntity.Element.FIRE);
         registerActor(keyRed);
-        Key keyBlue =new Key(this, Orientation.DOWN, new DiscreteCoordinates(9,4), ElementalEntity.Element.WATER);
         registerActor(keyBlue);
 
         DiscreteCoordinates [] coords = {new DiscreteCoordinates(9,8), new DiscreteCoordinates(9,10)};
         teleporterOtherCell = List.of(new DiscreteCoordinates(10,10));
-
         keyCombinedAnd = new And(keyBlue, keyRed);
 
         registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,11), "Spawn", keyCombinedAnd, coords, teleporterOtherCell));
@@ -60,11 +59,11 @@ public class Arena extends ICoopArea {
 
     @Override
     public boolean isOn() {
-        return keyCombined.isOn();
+        return keyBlue.isOn()&&keyRed.isOn();
     }
 
     @Override
     public boolean isOff() {
-        return keyCombined.isOff();
+        return !isOn();
     }
 }

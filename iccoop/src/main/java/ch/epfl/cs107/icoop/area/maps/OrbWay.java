@@ -23,6 +23,10 @@ public final class OrbWay extends ICoopArea {
     private PressurePlate pressurePlate2;
     private List<ElementalWall> linkedWallsFire;
     private List<ElementalWall> linkedWallsWater;
+    private Orb fireOrb = new Orb(this, Orientation.UP, new DiscreteCoordinates(17,12), Orb.OrbType.FIRE);
+    private Orb waterOrb = new Orb(this, Orientation.UP, new DiscreteCoordinates(17,6), Orb.OrbType.WATER);
+
+
     /**
      * @return the player's spawn position in the area
      */
@@ -40,8 +44,8 @@ public final class OrbWay extends ICoopArea {
         registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(0, 14), "Spawn", Logic.TRUE, coords, doorOtherCell1));
         doorOtherCell2 = List.of(new DiscreteCoordinates(0, 4), new DiscreteCoordinates(0,5), new DiscreteCoordinates(0,6), new DiscreteCoordinates(0,7));
         registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(0, 8), "Spawn", Logic.TRUE, coords, doorOtherCell2));
-        registerActor(new Orb(this, Orientation.UP, new DiscreteCoordinates(17,12), Orb.OrbType.FIRE));
-        registerActor(new Orb(this, Orientation.UP, new DiscreteCoordinates(17,6), Orb.OrbType.WATER));
+        registerActor(fireOrb);
+        registerActor(waterOrb);
 
         pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(5,7));
         pressurePlate2 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(5,10));
@@ -102,12 +106,12 @@ public final class OrbWay extends ICoopArea {
     }
 
     @Override
-    public boolean isOff() {
-        return false;
+    public boolean isOn() {
+        return fireOrb.isOn()&&waterOrb.isOn();
     }
 
     @Override
-    public boolean isOn() {
-        return false;
+    public boolean isOff() {
+        return !isOn();
     }
 }

@@ -29,6 +29,7 @@ public class Fire extends Projectile implements ICoopInteractionVisitor, Interac
 
     @Override
     public void update(float deltaTime) {
+        animation.update(deltaTime);
         super.update(deltaTime);
     }
 

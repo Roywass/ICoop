@@ -58,10 +58,6 @@ public final class Spawn extends ICoopArea {
         registerActor(new Explosives(this, Orientation.UP, new DiscreteCoordinates(11,10)));
         registerActor(new Explosives(this, Orientation.DOWN, new DiscreteCoordinates(12,10)));
 
-        registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(12,14)));
-        registerActor(new Staff(this, Orientation.DOWN, new DiscreteCoordinates(13, 2), ElementalEntity.Element.FIRE));
-        registerActor(new Staff(this, Orientation.DOWN, new DiscreteCoordinates(13, 3), ElementalEntity.Element.WATER));
-
         otherCell3 = List.of();
         DiscreteCoordinates [] coords3 = {new DiscreteCoordinates(5,10), new DiscreteCoordinates(7,10)};
         registerActor(new DoorDialog(this, Orientation.DOWN, new DiscreteCoordinates(6,11), "Spawn", Logic.TRUE, coords3, otherCell3, logic));

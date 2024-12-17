@@ -19,6 +19,7 @@ public abstract class Projectile extends MovableAreaEntity implements ICoopInter
     private int maxDist;
     private int remainingDist;
 
+
     public Projectile(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist) {
         super(area, orientation, position);
         this.speed = speed;

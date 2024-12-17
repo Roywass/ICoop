@@ -87,6 +87,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private DoorDialog doorDialogICoop;
     private boolean canPublish = true;
     private int timerDialog = -1;
+    private boolean verifDialogueFinale = false;
 
 
     public enum StatePlayer {
@@ -515,6 +516,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     public void setCanPublish(boolean canPublish) {
         this.canPublish = canPublish;
     }
+    public boolean getDialogueFin(){
+        return verifDialogueFinale;
+    }
+    public void clearDialogueFin(){
+        verifDialogueFinale = false;
+    }
 
     private class ICoopPlayerIntercationHandler implements ICoopInteractionVisitor {
 
@@ -602,13 +609,13 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         @Override
         public void interactWith(DoorDialog doorDialog, boolean isCellInteraction) {
             doorDialogICoop = doorDialog;
-            if(canPublish && timerDialog <= 0){
+            if(timerDialog <= 0){
                 dialog.publish(doorDialog.getDialogue());
-                canPublish = false;
                 timerDialog = 60;
                 if(doorDialog.getLogicDialog() != null &&doorDialog.getLogicDialog().isOn()){
                     passedDoor = doorDialog;
                     inDoor = true;
+                    verifDialogueFinale = true;
                 }
             }
         }

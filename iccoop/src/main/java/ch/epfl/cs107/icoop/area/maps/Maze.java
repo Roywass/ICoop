@@ -27,6 +27,8 @@ public final class Maze extends ICoopArea{
     private List<ElementalWall> linkedWallsFire2;
     private PressurePlate pressurePlate2;
     List<DiscreteCoordinates> doorOtherCell;
+    private Staff staffFire = new Staff(this, Orientation.DOWN, new DiscreteCoordinates(13, 2), ElementalEntity.Element.FIRE);
+    private Staff staffWater = new Staff(this, Orientation.DOWN, new DiscreteCoordinates(8, 2), ElementalEntity.Element.WATER);
 
     /**
      * @return the player's spawn position in the area
@@ -96,8 +98,8 @@ public final class Maze extends ICoopArea{
         registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(10,17)));
         registerActor(new BombFoe(this, Orientation.DOWN, new DiscreteCoordinates(5,14)));
 
-        registerActor(new Staff(this, Orientation.DOWN, new DiscreteCoordinates(13, 2), ElementalEntity.Element.FIRE));
-        registerActor(new Staff(this, Orientation.DOWN, new DiscreteCoordinates(8, 2), ElementalEntity.Element.WATER));
+        registerActor(staffFire);
+        registerActor(staffWater);
 
 
 
@@ -119,13 +121,13 @@ public final class Maze extends ICoopArea{
     }
 
     @Override
-    public boolean isOff() {
-        return false;
+    public boolean isOn() {
+        return staffFire.isOn() && staffWater.isOn();
     }
 
     @Override
-    public boolean isOn() {
-        return false;
+    public boolean isOff() {
+        return !isOn();
     }
 }
 

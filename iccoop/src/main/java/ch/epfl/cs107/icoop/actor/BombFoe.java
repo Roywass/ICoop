@@ -77,7 +77,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
         foePosition = getPosition();
         foeCoord = getCurrentMainCellCoordinates().jump(getOrientation().toVector().mul(2));
 
-        if(timer <= 0 && !getIsImmune()){
+        if(timer <= 0 && !getIsImmune() && getHealth().isOn()){
             switch(stateFoe){
                 case IDLE:
                     speedFactor = 2;
@@ -112,6 +112,9 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
                     setStateFoe(StateFoe.IDLE);
                     break;
             }
+        }
+        else if( getHealth().isOff()){
+
         }
         animation.update(deltaTime);
         super.update(deltaTime);

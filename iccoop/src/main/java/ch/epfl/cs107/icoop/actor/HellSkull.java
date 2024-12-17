@@ -71,7 +71,7 @@ public class HellSkull extends Foe implements ICoopInteractionVisitor, Interacto
     private void fire() {
         DiscreteCoordinates firePosition = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
 
-        Fire fire = new Fire(getOwnerArea(), getOrientation(), firePosition, 0.2, 5);
+        Fire fire = new Fire(getOwnerArea(), getOrientation(), firePosition, 1, 5);
 
         getOwnerArea().registerActor(fire);
     }

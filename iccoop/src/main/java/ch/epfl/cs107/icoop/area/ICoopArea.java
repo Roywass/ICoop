@@ -55,6 +55,5 @@ public abstract class ICoopArea extends Area implements ICoopRockAndObstacle, Lo
     @Override
     public boolean isViewCentered() { return true; }
 
-
 }
 
