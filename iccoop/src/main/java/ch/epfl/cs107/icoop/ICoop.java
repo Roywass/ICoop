@@ -39,7 +39,7 @@ public class ICoop extends AreaGame implements DialogHandler {
     private Arena arena = new Arena();
     private Maze maze = new Maze();
     private OrbWay orbWay = new OrbWay();
-    private Spawn spawn = new Spawn(this, new MultipleAnd(arena, orbWay, maze ));
+    private Spawn spawn = new Spawn(this, new MultipleAnd(orbWay, maze, arena ));
 
 
     /**
@@ -90,7 +90,7 @@ public class ICoop extends AreaGame implements DialogHandler {
             arena = new Arena();
             maze = new Maze();
             orbWay = new OrbWay();
-            spawn = new Spawn(this, new MultipleAnd(arena, orbWay, maze ));
+            spawn = new Spawn(this, new MultipleAnd(orbWay, maze, arena ));
             begin(getWindow(), getFileSystem());
             verif = true;
         }

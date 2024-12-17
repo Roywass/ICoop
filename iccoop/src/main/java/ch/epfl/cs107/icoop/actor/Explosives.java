@@ -142,6 +142,9 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
     public void isActivated() {
         isActivated = true;
     }
+    public boolean getIsActivated() {
+        return isActivated;
+    }
     public void leaveArea(){
         getOwnerArea().unregisterActor(this);
     }

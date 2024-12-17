@@ -61,6 +61,7 @@ public final class Spawn extends ICoopArea {
         otherCell3 = List.of();
         DiscreteCoordinates [] coords3 = {new DiscreteCoordinates(5,10), new DiscreteCoordinates(7,10)};
         registerActor(new DoorDialog(this, Orientation.DOWN, new DiscreteCoordinates(6,11), "Spawn", Logic.TRUE, coords3, otherCell3, logic));
+        registerActor(new BombFoe(this, Orientation.UP, new DiscreteCoordinates(8,10)));
 
         dialog.publish(new Dialog("welcome"));
     }

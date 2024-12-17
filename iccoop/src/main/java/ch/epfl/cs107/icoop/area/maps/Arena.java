@@ -23,7 +23,7 @@ public class Arena extends ICoopArea {
 
     @Override
     public DiscreteCoordinates [] getPlayerSpawnPosition() {
-        return new DiscreteCoordinates [] {new DiscreteCoordinates(4,5), new DiscreteCoordinates(14,5)};
+        return new DiscreteCoordinates [] {new DiscreteCoordinates(4,5), new DiscreteCoordinates(14,15)};
     }
 
     @Override

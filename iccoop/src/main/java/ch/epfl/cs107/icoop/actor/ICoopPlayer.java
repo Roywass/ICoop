@@ -537,7 +537,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         @Override
         public void interactWith(Explosives explosives, boolean isCellInteraction) {
             bombActivated = explosives;
-            if (isCellInteraction) {
+            if (isCellInteraction&& !bombActivated.getIsActivated()) {
                 bombActivated.leaveArea();
                 inventory.addPocketItem(ICoopItem.EXPLOSIVES, 1);
             }
