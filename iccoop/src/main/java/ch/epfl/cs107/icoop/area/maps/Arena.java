@@ -8,14 +8,15 @@ import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.signal.logic.And;
 import ch.epfl.cs107.play.signal.logic.Logic;
 
 import java.util.List;
 
 public class Arena extends ICoopArea {
     List<DiscreteCoordinates> teleporterOtherCell;
-    Logic keyCombined;
-
+    private Logic keyCombined;
+    private And keyCombinedAnd;
 
 
     @Override
@@ -37,25 +38,9 @@ public class Arena extends ICoopArea {
         DiscreteCoordinates [] coords = {new DiscreteCoordinates(9,8), new DiscreteCoordinates(9,10)};
         teleporterOtherCell = List.of(new DiscreteCoordinates(10,10));
 
-        keyCombined = new Logic() {
-            @Override
-            public boolean isOn() {
-                return keyRed.isOn() && keyBlue.isOn(); // Les deux clés doivent être activées
-            }
+        keyCombinedAnd = new And(keyBlue, keyRed);
 
-            @Override
-            public boolean isOff() {
-                return !isOn();
-            }
-
-            @Override
-            public float getIntensity() {
-                return isOn() ? 1.0f : 0.0f;
-            }
-        };
-
-
-        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,11), "Spawn", keyCombined, coords, teleporterOtherCell));
+        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,11), "Spawn", keyCombinedAnd, coords, teleporterOtherCell));
     }
 
     @Override
@@ -71,5 +56,15 @@ public class Arena extends ICoopArea {
     @Override
     public void addObstacle(int x, int y) {
         registerActor(new Obstacle(this, Orientation.DOWN, new DiscreteCoordinates(x,y)));
+    }
+
+    @Override
+    public boolean isOn() {
+        return keyCombined.isOn();
+    }
+
+    @Override
+    public boolean isOff() {
+        return keyCombined.isOff();
     }
 }

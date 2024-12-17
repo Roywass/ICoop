@@ -20,7 +20,7 @@ public class DoorDialog extends Door implements ICoopInteractionVisitor {
     }
 
     public Dialog getDialogue() {
-        if(logicDialog == Logic.FALSE) {
+        if(logicDialog.isOff()) {
             return new Dialog("key_required");
         }
         else {
@@ -35,5 +35,9 @@ public class DoorDialog extends Door implements ICoopInteractionVisitor {
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
+    }
+
+    public Logic getLogicDialog() {
+        return logicDialog;
     }
 }

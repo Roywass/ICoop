@@ -606,6 +606,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 dialog.publish(doorDialog.getDialogue());
                 canPublish = false;
                 timerDialog = 60;
+                if(doorDialog.getLogicDialog() != null &&doorDialog.getLogicDialog().isOn()){
+                    passedDoor = doorDialog;
+                    inDoor = true;
+                }
             }
         }
     }

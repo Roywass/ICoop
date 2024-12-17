@@ -123,7 +123,6 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
 
         @Override
         public void interactWith(Rock rock, boolean isCellInteraction) {
-            leaveArea();
             brokenRock = rock;
             brokenRock.leaveArea();
         }
@@ -143,9 +142,7 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
         public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
             bombFoeICoop = bombFoe;
             leaveArea();
-            System.out.println("bite");
             if(!bombFoeICoop.getIsImmune() &&  bombFoeICoop.canTakeDamages(damageType)) {
-                System.out.println("yallah");
                 bombFoeICoop.getHealth().decrease(1);
                 bombFoeICoop.setIsImmune(true);
 

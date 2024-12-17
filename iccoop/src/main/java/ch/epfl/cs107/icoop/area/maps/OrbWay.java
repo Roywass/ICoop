@@ -100,4 +100,14 @@ public final class OrbWay extends ICoopArea {
     public void addObstacle(int x, int y) {
 
     }
+
+    @Override
+    public boolean isOff() {
+        return false;
+    }
+
+    @Override
+    public boolean isOn() {
+        return false;
+    }
 }

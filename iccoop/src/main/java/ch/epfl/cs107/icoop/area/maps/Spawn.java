@@ -11,6 +11,7 @@ import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.signal.logic.And;
 import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.window.Keyboard;
 
@@ -27,9 +28,11 @@ public final class Spawn extends ICoopArea {
     List<DiscreteCoordinates> otherCell1;
     List<DiscreteCoordinates> otherCell2;
     List<DiscreteCoordinates> otherCell3;
+    private Logic logic;
 
-    public Spawn(DialogHandler dialog) {
+    public Spawn(DialogHandler dialog, Logic logic) {
         this.dialog = dialog;
+        this.logic = logic;
     }
 
     /**
@@ -61,8 +64,7 @@ public final class Spawn extends ICoopArea {
 
         otherCell3 = List.of();
         DiscreteCoordinates [] coords3 = {new DiscreteCoordinates(5,10), new DiscreteCoordinates(7,10)};
-
-        registerActor(new DoorDialog(this, Orientation.DOWN, new DiscreteCoordinates(6,11), "Spawn", Logic.TRUE, coords3, otherCell3, Logic.FALSE));
+        registerActor(new DoorDialog(this, Orientation.DOWN, new DiscreteCoordinates(6,11), "Spawn", Logic.TRUE, coords3, otherCell3, logic));
 
         dialog.publish(new Dialog("welcome"));
     }
@@ -74,11 +76,19 @@ public final class Spawn extends ICoopArea {
 
     @Override
     public void addRock(int x, int y) {
-
     }
 
     @Override
     public void addObstacle(int x, int y) {
+    }
 
+    @Override
+    public boolean isOff() {
+        return false;
+    }
+
+    @Override
+    public boolean isOn() {
+        return false;
     }
 }

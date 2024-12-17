@@ -15,6 +15,7 @@ import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
@@ -33,6 +34,7 @@ public class ICoop extends AreaGame implements DialogHandler {
     private Dialog dialogActif= null;
     private boolean verif = true;
     private Door door;
+    private Arena arena = new Arena();
 
 
     /**
@@ -40,10 +42,10 @@ public class ICoop extends AreaGame implements DialogHandler {
      */
 
     private void createAreas() {
-        addArea(new Spawn(this));
+        addArea(new Spawn(this, Logic.FALSE));
         addArea(new OrbWay());
         addArea(new Maze());
-        addArea(new Arena());
+        addArea(arena);
     }
 
     /**
