@@ -64,6 +64,10 @@ public final class Spawn extends ICoopArea {
         registerActor(new BombFoe(this, Orientation.UP, new DiscreteCoordinates(8,10)));
         registerActor(new Staff(this, Orientation.DOWN, new DiscreteCoordinates(15,4), ElementalEntity.Element.FIRE));
 
+        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(10,7), 5));
+        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(11,7), 1));
+
+
         dialog.publish(new Dialog("welcome"));
     }
 

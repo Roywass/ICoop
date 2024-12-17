@@ -88,6 +88,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private boolean canPublish = true;
     private int timerDialog = -1;
     private boolean verifDialogueFinale = false;
+    private CoinsDisplay coinsDisplay = new CoinsDisplay(100);
 
 
     public enum StatePlayer {
@@ -367,6 +368,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         }
         health.draw(canvas);
         playerGui.draw(canvas);
+        coinsDisplay.draw(canvas);
     }
 
     @Override
@@ -621,6 +623,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                     verifDialogueFinale = true;
                 }
             }
+        }
+
+        @Override
+        public void interactWith(Coin coin, boolean isCellInteraction) {
+            coin.leaveArea();
+            coinsDisplay.increase(coin.getAmount());
         }
     }
 }
