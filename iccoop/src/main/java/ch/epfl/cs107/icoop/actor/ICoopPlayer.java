@@ -633,7 +633,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(Buisson buisson, boolean isCellInteraction) {
-            buisson.leaveArea();
+            buisson.setDeadTimer(10);
+            buisson.setIsDead(true);
         }
     }
 }

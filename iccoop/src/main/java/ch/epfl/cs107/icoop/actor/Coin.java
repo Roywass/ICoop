@@ -19,8 +19,7 @@ public class Coin extends ICoopCollectable implements ICoopInteractionVisitor {
     public Coin(Area area, Orientation orientation, DiscreteCoordinates position, int amount) {
         super(area, orientation, position);
         this.amount = amount;
-        animation = new Animation("icoop/coin", 4, 1, 1, this , 16, 16,
-                ANIMATION_DURATION/4, true);
+        animation = new Animation("icoop/coin", 4, 1, 1, this , 16, 16, ANIMATION_DURATION/4, true);
     }
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
