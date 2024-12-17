@@ -89,6 +89,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private int timerDialog = -1;
     private boolean verifDialogueFinale = false;
     private CoinsDisplay coinsDisplay = new CoinsDisplay(100);
+    private WoodDisplay woodDisplay = new WoodDisplay(0);
 
 
     public enum StatePlayer {
@@ -369,6 +370,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         health.draw(canvas);
         playerGui.draw(canvas);
         coinsDisplay.draw(canvas);
+        woodDisplay.draw(canvas);
     }
 
     @Override
@@ -632,9 +634,26 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         }
 
         @Override
+        public void interactWith(PNJ pnj, boolean isCellInteraction) {
+            if(coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 250){
+                dialog.publish(pnj.getDialogueOui());
+                woodDisplay.setTotalWood(woodDisplay.getTotalWood() - 250);
+                coinsDisplay.setTotalCoins(coinsDisplay.getTotalCoins() - 200);
+            }
+            else {
+                dialog.publish(pnj.getDialogueNon());
+            }
+        }
+        @Override
         public void interactWith(Buisson buisson, boolean isCellInteraction) {
-            buisson.setDeadTimer(10);
+            buisson.setDeadTimer(5);
             buisson.setIsDead(true);
+        }
+
+        @Override
+        public void interactWith(Branch branch, boolean isCellInteraction) {
+            branch.leaveArea();
+            woodDisplay.increase(branch.getAmount());
         }
     }
 }

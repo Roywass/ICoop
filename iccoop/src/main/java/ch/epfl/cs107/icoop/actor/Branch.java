@@ -4,6 +4,7 @@ import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.Animation;
+import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.window.Canvas;
@@ -12,14 +13,17 @@ import java.util.Collections;
 import java.util.List;
 
 public class Branch extends ICoopCollectable implements ICoopInteractionVisitor {
+    private int deadTimer = -1;
+    private boolean isDead = false;
     private int amount;
+    private Sprite sprite;
     private Animation animation;
     private final static int ANIMATION_DURATION = 24;
 
     public Branch(Area area, Orientation orientation, DiscreteCoordinates position, int amount) {
         super(area, orientation, position);
         this.amount = amount;
-        animation = new Animation("icoop/Broken_tree5", 4, 1, 1, this , 16, 16, ANIMATION_DURATION/4, true);
+        this.sprite = new Sprite("icoop/Broken_tree5", 1.f, 1.f, this);
     }
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
@@ -33,17 +37,45 @@ public class Branch extends ICoopCollectable implements ICoopInteractionVisitor 
 
     @Override
     public void draw(Canvas canvas) {
-        animation.draw(canvas);
+        sprite.draw(canvas);
     }
 
     @Override
+    public boolean takeCellSpace() {
+        return true;
+    }
+
+    @Override
+    public boolean isCellInteractable() {
+        return false;
+    }
+
+    @Override
+    public boolean isViewInteractable() {
+        return true;
+    }
+
     public void update(float deltaTime) {
-        animation.update(deltaTime);
+
+        deadTimer -= deltaTime;
+
+        if(deadTimer >= 0 && isDead){
+            animation.update(deltaTime);
+        }
+        if(deadTimer <= 0 && isDead){
+            leaveArea();
+        }
         super.update(deltaTime);
+    }
+
+    public void setDeadTimer(int timer) {
+        deadTimer = timer;
+    }
+    public void setIsDead(boolean isDead) {
+        this.isDead = isDead;
     }
 
     public int getAmount() {
         return amount;
     }
 }
-

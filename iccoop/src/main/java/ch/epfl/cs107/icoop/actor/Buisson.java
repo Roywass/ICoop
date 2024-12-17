@@ -19,13 +19,10 @@ public class Buisson extends AreaEntity implements Interactable, ICoopInteractio
     private Sprite sprite;
     private int deadTimer = -1;
     private boolean isDead = false;
-    private Animation animation;
-    private int ANIMATION_DURATION = 12;
 
     public Buisson(Area area, Orientation orientation, DiscreteCoordinates position, String name) {
         super(area, orientation, position);
         this.sprite = new Sprite(name, 1.f, 1.f, this);
-        this.animation = new Animation("icoop/vanish", 7, 2, 2, this, 32, 32, new Vector(-0.5f, 0f), ANIMATION_DURATION / 5, false);
     }
 
     @Override
@@ -50,13 +47,7 @@ public class Buisson extends AreaEntity implements Interactable, ICoopInteractio
 
     @Override
     public void draw(Canvas canvas) {
-        if(isDead) {
-            animation.draw(canvas);
-        }
-        else{
-            sprite.draw(canvas);
-        }
-
+        sprite.draw(canvas);
     }
 
     @Override
@@ -64,14 +55,9 @@ public class Buisson extends AreaEntity implements Interactable, ICoopInteractio
 
         deadTimer -=deltaTime;
 
-        if(deadTimer >= 0 && isDead){
-            animation.update(deltaTime);
-        }
         if(deadTimer <= 0 && isDead){
             leaveArea();
-            getOwnerArea().registerActor(new Branch(getOwnerArea(), Orientation.DOWN, getCurrentMainCellCoordinates()));
-
-
+            getOwnerArea().registerActor(new Branch(getOwnerArea(), Orientation.DOWN, getCurrentMainCellCoordinates(), 100));
 
         }
         super.update(deltaTime);

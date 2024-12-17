@@ -30,6 +30,5 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
     default void interactWith(Coin coin , boolean isCellInteraction){}
     default void interactWith(Buisson buisson, boolean isCellInteraction){}
     default void interactWith(Branch branch, boolean isCellInteraction){}
-
-
+    default void interactWith(PNJ pnj, boolean isCellInteraction){}
 }

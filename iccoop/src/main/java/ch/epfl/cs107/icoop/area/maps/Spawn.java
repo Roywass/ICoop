@@ -69,6 +69,7 @@ public final class Spawn extends ICoopArea {
 
         registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(4,4), "Snow_christmass_tree3"));
         registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(5,4), "Snow_christmass_tree3"));
+        registerActor(new PNJ(this, Orientation.DOWN, new DiscreteCoordinates(7,4)));
         
 
         dialog.publish(new Dialog("welcome"));
