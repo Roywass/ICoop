@@ -1,6 +1,7 @@
 package ch.epfl.cs107.icoop.actor;
 
 import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
+import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -36,6 +37,11 @@ public class BossProjectile extends  Projectile implements ICoopInteractionVisit
     }
 
     @Override
+    public void interactWith(Interactable other, boolean isCellInteraction) {
+        other.acceptInteraction(handler, isCellInteraction);
+    }
+    
+    @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
     }
@@ -54,6 +60,7 @@ public class BossProjectile extends  Projectile implements ICoopInteractionVisit
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
+            System.out.println("aaaaa");
             if(player.getIsNotImmune()) {
                 player.getHealth().decrease(3);
                 player.setIsImmune(true);

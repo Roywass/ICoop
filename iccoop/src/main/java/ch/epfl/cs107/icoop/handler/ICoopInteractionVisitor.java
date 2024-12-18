@@ -14,7 +14,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a cell
      *
      * @param cell (ICoopBehavior.ICoopCell) cell to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(ICoopBehavior.ICoopCell cell, boolean isCellInteraction){}
 
@@ -22,7 +21,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a player
      *
      * @param player (ICoopPlayer) player to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(ICoopPlayer player, boolean isCellInteraction){}
 
@@ -30,7 +28,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a door
      *
      * @param door (Door) door to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Door door, boolean isCellInteraction){}
 
@@ -38,7 +35,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and explosives
      *
      * @param explosives (Explosives) explosives to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Explosives explosives, boolean isCellInteraction){}
 
@@ -46,7 +42,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a rock
      *
      * @param rock (Rock) rock to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Rock rock, boolean isCellInteraction){}
 
@@ -54,7 +49,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and an orb
      *
      * @param orb (Orb) orb to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Orb orb, boolean isCellInteraction){}
 
@@ -62,7 +56,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and an elemental wall
      *
      * @param wall (ElementalWall) wall to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(ElementalWall wall, boolean isCellInteraction){}
 
@@ -70,7 +63,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a heart
      *
      * @param heart (Heart) heart to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Heart heart, boolean isCellInteraction){}
 
@@ -78,7 +70,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a pressure plate
      *
      * @param pressurePlate (PressurePlate) pressure plate to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(PressurePlate pressurePlate, boolean isCellInteraction){}
 
@@ -86,7 +77,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and fire
      *
      * @param fire (Fire) fire to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Fire fire, boolean isCellInteraction){}
 
@@ -94,7 +84,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a hell skull
      *
      * @param hellSkull (HellSkull) hell skull to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(HellSkull hellSkull, boolean isCellInteraction){}
 
@@ -102,7 +91,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a bomb foe
      *
      * @param bombFoe (BombFoe) bomb foe to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(BombFoe bombFoe, boolean isCellInteraction){}
 
@@ -110,7 +98,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a staff
      *
      * @param staff (Staff) staff to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Staff staff, boolean isCellInteraction){}
 
@@ -118,7 +105,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a staff projectile
      *
      * @param staffProjectile (StaffProjectile) staff projectile to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(StaffProjectile staffProjectile, boolean isCellInteraction){}
 
@@ -126,7 +112,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a key
      *
      * @param key (Key) key to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Key key, boolean isCellInteraction){}
 
@@ -134,7 +119,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a door dialog
      *
      * @param doorDialog (DoorDialog) door dialog to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(DoorDialog doorDialog, boolean isCellInteraction){}
 
@@ -142,7 +126,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a coin
      *
      * @param coin (Coin) coin to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Coin coin, boolean isCellInteraction){}
 
@@ -150,7 +133,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a buisson
      *
      * @param buisson (Buisson) buisson to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Buisson buisson, boolean isCellInteraction){}
 
@@ -158,7 +140,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a branch
      *
      * @param branch (Branch) branch to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Branch branch, boolean isCellInteraction){}
 
@@ -166,7 +147,6 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and a PNJ
      *
      * @param pnj (PNJ) PNJ to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(PNJ pnj, boolean isCellInteraction){}
 
@@ -174,10 +154,19 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * Default interaction between something and an arrow
      *
      * @param arrow (Arrow) arrow to interact with, not null
-     * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Arrow arrow, boolean isCellInteraction){}
-
+    /**
+     * Default interaction between something and kcorlog
+     *
+     * @param kcolrog (Kcolrog)  arrow to interact with, not null
+     */
     default void interactWith(Kcolrog kcolrog, boolean isCellInteraction){}
+    /**
+     * Default interaction between something and a bossProjectile
+     *
+     * @param bossProjectile (BossProjectile)  arrow to interact with, not null
+     */
+    default void interactWith(BossProjectile bossProjectile, boolean isCellInteraction){}
 }
 

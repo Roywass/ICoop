@@ -64,11 +64,9 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
         }
 
         if (nextFireTime <= 0 && getHealth().isOn()) {
-            DiscreteCoordinates firePosition = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
-            fire(firePosition);
+            fire();
             nextFireTime = RandomGenerator.getInstance().nextFloat(FIRE_MIN, FIRE_MAX);
         }
-
         animation.update(deltaTim);
         super.update(deltaTim);
     }
@@ -79,11 +77,12 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
         super.draw(canvas);
     }
 
-    private void fire(DiscreteCoordinates firePosition) {
+    private void fire() {
+        DiscreteCoordinates position = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
 
-        Fire fire = new Fire(getOwnerArea(), Orientation.DOWN , firePosition, 4, 7);
+        BossProjectile bossProjectile = new BossProjectile(getOwnerArea(), Orientation.DOWN , position, 6, 7);
 
-        getOwnerArea().registerActor(fire);
+        getOwnerArea().registerActor(bossProjectile);
     }
 
     @Override
