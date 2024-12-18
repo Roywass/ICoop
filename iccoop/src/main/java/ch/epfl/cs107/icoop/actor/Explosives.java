@@ -186,7 +186,7 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             if(hasExploded) {
                 if(player.getIsNotImmune() && player.canTakeDamages(damageType)) {
-                    player.getHealth().decrease(2);
+                    player.getHealth().decrease(5);
                     player.setIsImmune(true);
                 }
             }

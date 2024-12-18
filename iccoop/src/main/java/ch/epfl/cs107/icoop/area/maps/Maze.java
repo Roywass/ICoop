@@ -36,9 +36,6 @@ public final class Maze extends ICoopArea{
         doorOtherCell = List.of(new DiscreteCoordinates(19, 7));
         registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(19, 6), "Arena", Logic.TRUE, coords, doorOtherCell));
 
-        registerActor(new Explosives(this, Orientation.DOWN, new DiscreteCoordinates(19,6)));
-
-        registerActor(new Explosives(this, Orientation.DOWN, new DiscreteCoordinates(6,25)));
 
         registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(4,35),Logic.TRUE, "water_wall" ));
         registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(4,36),Logic.TRUE, "water_wall" ));
@@ -54,6 +51,8 @@ public final class Maze extends ICoopArea{
         registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(16,19)));
         registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(14,19)));
         registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(14,17)));
+        registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(16,17)));
+
 
 
         PressurePlate pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(6, 33));
@@ -88,6 +87,12 @@ public final class Maze extends ICoopArea{
         registerActor(staffFire);
         registerActor(staffWater);
 
+        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(19,6), 10));
+        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(18,7), 10));
+        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(17,6), 10));
+        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(16,7), 10));
+        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(15,6), 10));
+        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(14,7), 10));
 
 
     }

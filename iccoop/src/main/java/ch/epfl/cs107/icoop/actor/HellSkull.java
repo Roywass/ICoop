@@ -139,7 +139,7 @@ public class HellSkull extends Foe implements ICoopInteractionVisitor, Interacto
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             if(player.getIsNotImmune() && (player.getElement() != ElementalEntity.Element.FIRE || player.getElement() == ElementalEntity.Element.FIRE && player.getOrbNotCollected())){
-                player.getHealth().decrease(2);
+                player.getHealth().decrease(3);
                 player.setIsImmune(true);
             }
         }

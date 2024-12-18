@@ -19,6 +19,7 @@ import java.util.List;
 public class Arrow extends Projectile implements ICoopInteractionVisitor, Interactor {
     private final ArrowIntercationHandler handler;
     private Sprite sprite;
+    private DamageType.DAMAGE_TYPE damageType = DamageType.DAMAGE_TYPE.PHYSICAL;
 
     /**
      * Creates an Arrow
@@ -120,6 +121,22 @@ public class Arrow extends Projectile implements ICoopInteractionVisitor, Intera
                 if(explosive.gethasExploded()) {
                     explosive.leaveArea();
                 }
+            }
+        }
+
+        @Override
+        public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
+            if (bombFoe.getIsNotImmune() && bombFoe.getStateFoe() != BombFoe.StateFoe.PROTECT && bombFoe.canTakeDamages(damageType)) {
+                bombFoe.getHealth().decrease(3);
+                bombFoe.setIsImmune(true);
+            }
+        }
+
+        @Override
+        public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
+            if (hellSkull.getIsNotImmune() && hellSkull.canTakeDamages(damageType)) {
+                hellSkull.getHealth().decrease(3);
+                hellSkull.setIsImmune(true);
             }
         }
     }

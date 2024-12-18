@@ -87,7 +87,7 @@ public class Fire extends Projectile implements ICoopInteractionVisitor, Interac
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
 
             if(player.getIsNotImmune() && player.getElement() != ElementalEntity.Element.FIRE) {
-                player.getHealth().decrease(1);
+                player.getHealth().decrease(3);
                 player.setIsImmune(true);
                 leaveArea();
             }

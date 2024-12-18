@@ -138,7 +138,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
             playerICoop = player;
             if(logic.isOn()) {
                 if(playerICoop.getIsNotImmune() && playerICoop.getOrbNotCollected()) {
-                    playerICoop.getHealth().decrease(1);
+                    playerICoop.getHealth().decrease(7);
                     playerICoop.setIsImmune(true);
                 }
             }
