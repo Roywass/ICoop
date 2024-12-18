@@ -76,43 +76,43 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
         foePosition = getPosition();
         foeCoord = getCurrentMainCellCoordinates().jump(getOrientation().toVector().mul(2));
-        if(getHealth().isOn()){
-        if(timer <= 0 && !getIsImmune() && getHealth().isOn()){
-            switch(stateFoe){
-                case IDLE:
-                    speedFactor = 2;
-                    moveRandom();
-                    setRandomTimer();
-                    break;
+        if(getHealth().isOn()) {
+            if(timer <= 0 && !getIsImmune() && getHealth().isOn()){
+                switch(stateFoe){
+                    case IDLE:
+                        speedFactor = 2;
+                        moveRandom();
+                        setRandomTimer();
+                        break;
 
-                case ATTACK:
-                    speedFactor = 3;
-                    Explosives explosives = new Explosives(getOwnerArea(), Orientation.UP, getFieldOfViewCells().get(0));
-                    if(playerICoop!= null && distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= 2 && getOwnerArea().canEnterAreaCells(explosives, getFieldOfViewCells())){
-                        getOwnerArea().registerActor(explosives);
-                        explosives.isActivated();
-                        animation = animationProtect;
+                    case ATTACK:
+                        speedFactor = 3;
+                        Explosives explosives = new Explosives(getOwnerArea(), Orientation.UP, getFieldOfViewCells().get(0));
+                        if(playerICoop!= null && distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= 2 && getOwnerArea().canEnterAreaCells(explosives, getFieldOfViewCells())){
+                            getOwnerArea().registerActor(explosives);
+                            explosives.isActivated();
+                            animation = animationProtect;
+                            animation.update(deltaTime);
+                            setStateFoe(StateFoe.PROTECT);
+                            timer = 55;
+                            playerICoop = null;
+
+                        } else {
+                            moveCible();
+                        }
+                        break;
+
+                    case PROTECT:
+                        animation = currentAnimation;
                         animation.update(deltaTime);
-                        setStateFoe(StateFoe.PROTECT);
-                        timer = 55;
+                        speedFactor = 1;
+                        moveRandom();
                         playerICoop = null;
-
-                    } else {
-                        moveCible();
-                    }
-                    break;
-
-                case PROTECT:
-                    animation = currentAnimation;
-                    animation.update(deltaTime);
-                    speedFactor = 1;
-                    moveRandom();
-                    playerICoop = null;
-                    timer = RandomGenerator.getInstance().nextInt(120 - 72 + 1) + 72;
-                    setStateFoe(StateFoe.IDLE);
-                    break;
+                        timer = RandomGenerator.getInstance().nextInt(120 - 72 + 1) + 72;
+                        setStateFoe(StateFoe.IDLE);
+                        break;
+                }
             }
-        }
             animation.update(deltaTime);
         }
         else if( getHealth().isOff()){
@@ -127,11 +127,11 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     @Override
     public void draw(Canvas canvas) {
         if(getHealth().isOn()){
-        if(timerImmune >= 0 && timerImmune % 6 == 0 ){
-            animation.draw(canvas);
-        }else if (timerImmune <= 0) {
-            animation.draw(canvas);
-        }
+            if(timerImmune >= 0 && timerImmune % 6 == 0 ){
+                animation.draw(canvas);
+            }else if (timerImmune <= 0) {
+                animation.draw(canvas);
+            }
         }
         super.draw(canvas);
     }

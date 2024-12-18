@@ -6,6 +6,7 @@ import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.AreaEntity;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
+import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.Animation;
@@ -16,7 +17,9 @@ import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.RegionOfInterest;
 import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.math.random.RandomGenerator;
 import ch.epfl.cs107.play.signal.logic.Logic;
+import ch.epfl.cs107.play.signal.logic.Or;
 import ch.epfl.cs107.play.window.Canvas;
 
 import java.util.ArrayList;
@@ -24,44 +27,35 @@ import java.util.Collections;
 import java.util.List;
 
 import static ch.epfl.cs107.play.math.Orientation.*;
+import static java.nio.file.Files.move;
 
-public class PNJ extends AreaEntity implements Interactable, ICoopInteractionVisitor {
+public class PNJ extends MovableAreaEntity implements Interactable, ICoopInteractionVisitor {
+   private final int MOVE_DURATION = 10;
+
     private Logic logicDialog;
-    private Animation animation;
+    private OrientedAnimation animation;
+    private OrientedAnimation animationWalking;
+    private OrientedAnimation animationSleeping;
     private boolean isActivated = false;
-    private Sprite spriteIdle;
+    private Sprite sprite;
     private Sprite spriteTalking;
     private Sprite spriteHappy;
     private Animation[] animations = new Animation[12];
     private Sprite testSprite;
+    private Orientation orientation = Orientation.DOWN;
+    private int timer = 45000;
 
     public  PNJ(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
 
-        final Vector anchor = new Vector(0, 0);
-        final Orientation[] orders = {DOWN, RIGHT , UP, Orientation.LEFT};
+        final Vector anchor = new Vector(-.5f, -.20f);
+        final Orientation[] orders = {DOWN , UP, RIGHT , LEFT};
 
-        for (int i = 1; i <= 12; i++) {
-            // Assurez-vous de passer les bonnes dimensions de sprite (128x128) ici
-            animations[i - 1] = new Animation("/icoop/High_Jump/high_jump" + i, 12, 128.f, 128.f, this, 128, 128, anchor, 4, false);
-        }
+        sprite = new Sprite("icoop/logMonster", 1.f, 1.f, this);
+        animationWalking = new OrientedAnimation("icoop/logMonster" , MOVE_DURATION , this , anchor , orders , 4, 2, 2, 32, 32);
 
-        RegionOfInterest roiIdle = new RegionOfInterest(0, 0, 16, 16);
-        // Test avec un seul sprite statique pour vérifier le chargement de l'image
-        testSprite = new Sprite("/icoop/High_Jump/high_jump1", 128.f, 128.f, this, roiIdle, anchor);
+        //animationSleeping = new OrientedAnimation("icoop/logMonster.sleeping", MOVE_DURATION, this, anchor, orders, 4, 2, 2, 32, 32);
 
-// Affichage du sprite statique
-
-
-
-
-        //spriteIdle = new Sprite("icoop/knight", 3.0f, 3.0f, this);
-
-        //RegionOfInterest roiTalking = new RegionOfInterest(16, 0, 16, 16);
-        //spriteTalking = new Sprite("icoop/sultan_shop", 1.0f, 1.0f, null, roiTalking);
-
-        //RegionOfInterest roiHappy = new RegionOfInterest(32, 0, 16, 16);
-        //spriteHappy = new Sprite("icoop/sultan", 1.0f, 1.0f, null, roiHappy);
 
         this.logicDialog = Logic.FALSE;
 
@@ -88,7 +82,7 @@ public class PNJ extends AreaEntity implements Interactable, ICoopInteractionVis
 
     @Override
     public boolean isCellInteractable() {
-        return true;
+        return false;
     }
 
     @Override
@@ -103,13 +97,54 @@ public class PNJ extends AreaEntity implements Interactable, ICoopInteractionVis
 
     @Override
     public void update(float deltaTime){
-        animations[0].update(deltaTime);
+        timer -= deltaTime;
+
+
+        if(timer <= 0){
+            animation = animationWalking;
+            animation.update(deltaTime);
+            moveRandom();
+        }
+
+        super.update(deltaTime);
+    }
+
+    private void setRandomTimer() {
+        timer = RandomGenerator.getInstance().nextInt(100);
+    }
+
+    private void moveRandom() {
+        double randomDouble = RandomGenerator.getInstance().nextDouble();
+
+        if (randomDouble <= 0.4) {
+            int randomInt = RandomGenerator.getInstance().nextInt(4);
+
+            switch (randomInt) {
+                case 0:
+                    orientation = Orientation.UP;
+                    break;
+                case 1:
+                    orientation = Orientation.DOWN;
+                    break;
+                case 2:
+                    orientation = Orientation.LEFT;
+                    break;
+                case 3:
+                    orientation = Orientation.RIGHT;
+                    break;
+            }
+        }
+        if (!isDisplacementOccurs()) {
+            orientate(orientation);
+            move(MOVE_DURATION);
+        }
     }
 
     @Override
     public void draw(Canvas canvas) {
-        animations[0].draw(canvas);
-        testSprite.draw(canvas);
+        sprite.draw(canvas);
+        animationWalking.draw(canvas);
+        super.draw(canvas);
     }
 
     public boolean getIsActivated() {

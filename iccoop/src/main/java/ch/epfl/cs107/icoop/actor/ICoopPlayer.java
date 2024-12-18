@@ -172,7 +172,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
         switchitem = keyboard.get(playerKeyBindings.switchItem()).isPressed();
         pnjInteraction = keyboard.get(playerKeyBindings.pnjInteraction()).isPressed();
-
+        System.out.println(pnjInteraction);
         switchItem();
         if(!inventory.contains(getCurrentItem())){
             switchItem();
@@ -242,14 +242,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             }
             canPublish = true;
         }
-
-        if(pnjICoop != null && pnjInteraction) {
-            pnjICoop.setIsActivated(true);
-            pnjInteraction = false;
-        } else if(pnjICoop != null){
-            pnjICoop.setIsActivated(false);
-        }
-
 
         if(timerImmune <= 0){
             setIsImmune(false);
@@ -415,7 +407,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
     @Override
     public boolean wantsViewInteraction(){
-        if(timerSword > 0){
+        if(timerSword > 0 || pnjInteraction){
             return true;
         }
         return false;
@@ -645,11 +637,11 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(PNJ pnj, boolean isCellInteraction) {
-            pnjICoop = pnj;
-            if(pnj.getIsActivated() && timerDialog <= 0) {
+            if(state != StatePlayer.SWORD) {
+                pnjICoop = pnj;
+                pnjInteraction = false;
                 dialog.publish(pnj.getDialogueNon());
-                timerDialog = 60;
-                if(coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 250){
+                if (coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 250) {
                     dialog.publish(pnj.getDialogueOui());
                     woodDisplay.setTotalWood(woodDisplay.getTotalWood() - 250);
                     coinsDisplay.setTotalCoins(coinsDisplay.getTotalCoins() - 200);
