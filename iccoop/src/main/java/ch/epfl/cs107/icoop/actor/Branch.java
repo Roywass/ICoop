@@ -63,6 +63,11 @@ public class Branch extends ICoopCollectable implements ICoopInteractionVisitor 
         return true;
     }
 
+    @Override
+    public void update(float deltaTime) {
+        timerBranchImune -= deltaTime;
+        super.update(deltaTime);
+    }
 
     /**
      * Gets the current timer for the branch's immunity state.
