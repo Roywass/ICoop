@@ -1,34 +1,22 @@
 package ch.epfl.cs107.icoop.area.maps;
 
-import ch.epfl.cs107.icoop.KeyBindings;
+
 import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
-import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.play.engine.actor.Background;
-import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.signal.logic.Logic;
-import ch.epfl.cs107.play.window.Keyboard;
-
-import java.util.Arrays;
 import java.util.List;
-
-import java.util.ArrayList;
 
 /**
  * A specific ICoop area
  */
 public final class Maze extends ICoopArea{
-    private List<DiscreteCoordinates> otherCell;
-    private List<ElementalWall> linkedWallsFire1;
-    private PressurePlate pressurePlate1;
-    private List<ElementalWall> linkedWallsFire2;
-    private PressurePlate pressurePlate2;
     List<DiscreteCoordinates> doorOtherCell;
-    private Staff staffFire = new Staff(this, Orientation.DOWN, new DiscreteCoordinates(13, 2), ElementalEntity.Element.FIRE);
-    private Staff staffWater = new Staff(this, Orientation.DOWN, new DiscreteCoordinates(8, 2), ElementalEntity.Element.WATER);
+    private final Staff staffFire = new Staff(this, Orientation.DOWN, new DiscreteCoordinates(13, 2), ElementalEntity.Element.FIRE);
+    private final Staff staffWater = new Staff(this, Orientation.DOWN, new DiscreteCoordinates(8, 2), ElementalEntity.Element.WATER);
 
     /**
      * @return the player's spawn position in the area
@@ -68,7 +56,7 @@ public final class Maze extends ICoopArea{
         registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(14,17)));
 
 
-        pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(6,33));
+        PressurePlate pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(6, 33));
         registerActor(pressurePlate1);
 
         ElementalWall w1F = new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(6,35), pressurePlate1, "fire_wall");
@@ -77,7 +65,7 @@ public final class Maze extends ICoopArea{
         registerActor(w1F);
         registerActor(w2F);
 
-        pressurePlate2 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(9,25));
+        PressurePlate pressurePlate2 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(9, 25));
         registerActor(pressurePlate2);
         ElementalWall w3F = new ElementalWall(this, Orientation.DOWN, new DiscreteCoordinates(8,21), pressurePlate2, "fire_wall");
         registerActor(w3F);

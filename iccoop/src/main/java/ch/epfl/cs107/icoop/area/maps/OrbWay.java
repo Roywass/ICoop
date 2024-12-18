@@ -6,25 +6,18 @@ import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
-import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.signal.logic.Logic;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
  * A specific ICoop area
  */
 public final class OrbWay extends ICoopArea {
-    private ICoopPlayer player;
     List<DiscreteCoordinates> doorOtherCell1;
     List<DiscreteCoordinates> doorOtherCell2;
-    private PressurePlate pressurePlate1;
-    private PressurePlate pressurePlate2;
-    private List<ElementalWall> linkedWallsFire;
-    private List<ElementalWall> linkedWallsWater;
-    private Orb fireOrb = new Orb(this, Orientation.UP, new DiscreteCoordinates(17,12), Orb.OrbType.FIRE);
-    private Orb waterOrb = new Orb(this, Orientation.UP, new DiscreteCoordinates(17,6), Orb.OrbType.WATER);
+    private final Orb fireOrb = new Orb(this, Orientation.UP, new DiscreteCoordinates(17,12), Orb.OrbType.FIRE);
+    private final Orb waterOrb = new Orb(this, Orientation.UP, new DiscreteCoordinates(17,6), Orb.OrbType.WATER);
 
 
     /**
@@ -47,8 +40,8 @@ public final class OrbWay extends ICoopArea {
         registerActor(fireOrb);
         registerActor(waterOrb);
 
-        pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(5,7));
-        pressurePlate2 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(5,10));
+        PressurePlate pressurePlate1 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(5, 7));
+        PressurePlate pressurePlate2 = new PressurePlate(this, Orientation.DOWN, new DiscreteCoordinates(5, 10));
         registerActor(pressurePlate1);
         registerActor(pressurePlate2);
 
@@ -78,10 +71,6 @@ public final class OrbWay extends ICoopArea {
 
         registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(7,12), Logic.TRUE, "water_wall"));
         registerActor(new ElementalWall(this, Orientation.LEFT, new DiscreteCoordinates(7,6), Logic.TRUE, "fire_wall"));
-
-        linkedWallsFire = Arrays.asList(w1F, w2F, w3F, w4F, w5F);
-        linkedWallsWater = Arrays.asList(w1W, w2W, w3W, w4W, w5W);
-
 
         registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(8,4)));
         registerActor(new Heart(this, Orientation.DOWN, new DiscreteCoordinates(10,6)));

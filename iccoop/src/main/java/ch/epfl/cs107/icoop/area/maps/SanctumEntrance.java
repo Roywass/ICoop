@@ -1,19 +1,19 @@
 package ch.epfl.cs107.icoop.area.maps;
 
-import ch.epfl.cs107.icoop.actor.Door;
 import ch.epfl.cs107.icoop.actor.PNJ;
 import ch.epfl.cs107.icoop.actor.Teleporter;
 import ch.epfl.cs107.icoop.area.ICoopArea;
 import ch.epfl.cs107.play.engine.actor.Background;
-import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.signal.logic.Logic;
 
 import java.util.List;
 
+/**
+ * Represents the SanctumEntrance area in the game.
+ */
 public class SanctumEntrance extends ICoopArea {
-    private List<DiscreteCoordinates> otherCell;
 
     @Override
     public DiscreteCoordinates[] getPlayerSpawnPosition() {
@@ -25,7 +25,7 @@ public class SanctumEntrance extends ICoopArea {
 
         registerActor(new Background(this));
 
-        otherCell = List.of();
+        List<DiscreteCoordinates> otherCell = List.of();
         DiscreteCoordinates [] coords = {new DiscreteCoordinates(5,10), new DiscreteCoordinates(7,10)};
         registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,14), "Spawn", Logic.TRUE, coords, otherCell));
 

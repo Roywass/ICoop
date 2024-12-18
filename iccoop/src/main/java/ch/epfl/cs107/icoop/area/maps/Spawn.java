@@ -1,8 +1,5 @@
 package ch.epfl.cs107.icoop.area.maps;
 
-
-
-import ch.epfl.cs107.icoop.KeyBindings;
 import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
 import ch.epfl.cs107.icoop.handler.DialogHandler;
@@ -11,24 +8,19 @@ import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
-import ch.epfl.cs107.play.signal.logic.And;
 import ch.epfl.cs107.play.signal.logic.Logic;
-import ch.epfl.cs107.play.window.Keyboard;
 
 import java.util.List;
-
-import java.util.ArrayList;
 
 /**
  * A specific ICoop area
  */
 public final class Spawn extends ICoopArea {
-    private ICoopPlayer player;
-    private DialogHandler dialog ;
+    private final DialogHandler dialog ;
     List<DiscreteCoordinates> otherCell1;
     List<DiscreteCoordinates> otherCell2;
     List<DiscreteCoordinates> otherCell3;
-    private Logic logic;
+    private final Logic logic;
 
     public Spawn(DialogHandler dialog, Logic logic) {
         this.dialog = dialog;

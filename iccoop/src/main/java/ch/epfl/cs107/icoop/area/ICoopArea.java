@@ -1,7 +1,6 @@
 package ch.epfl.cs107.icoop.area;
 
 import ch.epfl.cs107.play.areagame.area.Area;
-import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.signal.logic.Logic;
@@ -39,8 +38,13 @@ public abstract class ICoopArea extends Area implements ICoopRockAndObstacle, Lo
         return false;
     }
 
-    public float setCameraScaleFactor(float cameraScaleFactor) {
-        return this.cameraScaleFactor = cameraScaleFactor;
+    /**
+     * Sets the camera scale factor for the area
+     *
+     * @param cameraScaleFactor (float) the new scale factor for the camera
+     */
+    public void setCameraScaleFactor(float cameraScaleFactor) {
+        this.cameraScaleFactor = cameraScaleFactor;
     }
 
     /**

@@ -2,21 +2,19 @@ package ch.epfl.cs107.icoop.area.maps;
 
 import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
-import ch.epfl.cs107.icoop.area.ICoopBehavior;
-
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.signal.logic.And;
-import ch.epfl.cs107.play.signal.logic.Logic;
 
 import java.util.List;
 
+/**
+ * Represents the Arena area in the game.
+ */
 public class Arena extends ICoopArea {
     List<DiscreteCoordinates> teleporterOtherCell;
-    private Logic keyCombined;
-    private And keyCombinedAnd;
     Key keyRed = new Key(this, Orientation.DOWN,new DiscreteCoordinates(9,16), ElementalEntity.Element.FIRE);
     Key keyBlue =new Key(this, Orientation.DOWN, new DiscreteCoordinates(9,4), ElementalEntity.Element.WATER);
 
@@ -37,7 +35,7 @@ public class Arena extends ICoopArea {
 
         DiscreteCoordinates [] coords = {new DiscreteCoordinates(9,8), new DiscreteCoordinates(9,10)};
         teleporterOtherCell = List.of(new DiscreteCoordinates(10,10));
-        keyCombinedAnd = new And(keyBlue, keyRed);
+        And keyCombinedAnd = new And(keyBlue, keyRed);
 
         registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,11), "Spawn", keyCombinedAnd, coords, teleporterOtherCell));
     }
