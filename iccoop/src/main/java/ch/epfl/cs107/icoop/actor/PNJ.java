@@ -25,20 +25,15 @@ import java.util.List;
 
 import static ch.epfl.cs107.play.math.Orientation.*;
 import static java.nio.file.Files.move;
+import static java.util.Collections.singletonList;
 
 public class PNJ extends MovableAreaEntity implements Interactable, ICoopInteractionVisitor {
-    private final int MOVE_DURATION = 4;
+    private final int MOVE_DURATION = 12;
 
     private Logic logicDialog;
-    private OrientedAnimation animation;
     private OrientedAnimation animationWalking;
-    private Animation animationSleeping;
+    private Animation sleepingAnimation;
     private boolean isActivated = false;
-    private Sprite sprite;
-    private Sprite spriteTalking;
-    private Sprite spriteHappy;
-    private Animation[] animations = new Animation[12];
-    private Sprite testSprite;
     private Orientation orientation = Orientation.DOWN;
     private int timer = -1;
     private RPGSprite [] sprites = new RPGSprite[MOVE_DURATION];
@@ -47,10 +42,10 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
     public  PNJ(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
 
-        final Vector anchor = new Vector(-.5f, -.20f);
+        final Vector anchor = new Vector(-0.5f, 0);
         final Orientation[] orders = {DOWN , UP, RIGHT , LEFT};
 
-        animationWalking = new OrientedAnimation("icoop/logMonster" , MOVE_DURATION , this , anchor , orders , 4, 2, 2, 32, 32);
+        animationWalking = new OrientedAnimation("icoop/logMonster" , MOVE_DURATION/3 , this , anchor , orders , 4, 2, 2, 32, 32);
 
         this.logicDialog = Logic.FALSE;
 
@@ -61,13 +56,10 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
     public Dialog getDialogueOui() {
         return new Dialog("echange");
     }
-    public Logic getLogicDialog() {
-        return logicDialog;
-    }
 
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
-        return Collections.singletonList(getCurrentMainCellCoordinates());
+        return singletonList(getCurrentMainCellCoordinates());
     }
 
     @Override
@@ -77,7 +69,7 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
 
     @Override
     public boolean isCellInteractable() {
-        return false;
+        return true;
     }
 
     @Override
@@ -92,19 +84,14 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
 
     @Override
     public void update(float deltaTime){
-        if(!isDisplacementOccurs()){
-            moveRandom();
-        }
-         else{
-           resetMotion();
-        }
+        //if(!isDisplacementOccurs()){
+        //  moveRandom();
+        // }
+        //else{
+        //resetMotion();
+        //}
 
-        animationWalking.update(deltaTime);
         super.update(deltaTime);
-    }
-
-    private void setRandomTimer() {
-        timer = RandomGenerator.getInstance().nextInt(100);
     }
 
     private void moveRandom() {
@@ -137,13 +124,5 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
     @Override
     public void draw(Canvas canvas) {
         animationWalking.draw(canvas);
-    }
-
-    public boolean getIsActivated() {
-        return isActivated;
-    }
-
-    public void setIsActivated(boolean isActivated) {
-        this.isActivated = isActivated;
     }
 }

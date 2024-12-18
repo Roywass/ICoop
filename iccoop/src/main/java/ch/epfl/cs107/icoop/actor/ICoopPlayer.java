@@ -80,6 +80,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private StatePlayer state = StatePlayer.IDLE;
     private int timerSword =-1;
     private int timerStaff =-1;
+    private int timerBow =-1;
     final Vector anchorStaff = new Vector(-.5f, -.20f);
     final Orientation[] ordersStaff = {DOWN , UP, RIGHT , LEFT};
     final Vector anchorSword = new Vector(-.5f, 0);
@@ -92,12 +93,14 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private WoodDisplay woodDisplay = new WoodDisplay(0);
     private PNJ pnjICoop;
     private boolean pnjInteraction = false;
+    private boolean archer = false;
 
 
     public enum StatePlayer {
         IDLE,
         SWORD,
-        STAFF;
+        STAFF,
+        BOW;
 
         StatePlayer(){}
     }
@@ -153,6 +156,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         inventoryList.add(ICoopItem.EXPLOSIVES);
         inventoryList.add(ICoopItem.FIREKEY);
         inventoryList.add(ICoopItem.WATERKEY);
+        inventoryList.add(ICoopItem.BOW);
         this.currentItem = inventoryList.get(pocketNumber);
         this.playerGui = new ICoopPlayerStatusGUI(this, needFlip);
     }
@@ -167,6 +171,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         timerSword -= deltaTime;
         timerStaff -= deltaTime;
         timerDialog -= deltaTime;
+        timerBow -= deltaTime;
 
         Keyboard keyboard = getOwnerArea().getKeyboard();
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
@@ -224,6 +229,15 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                         resetSwordMotion();
                     }
                     break;
+                case BOW:
+                    if(inventory.contains(ICoopItem.BOW) && timerBow <= 0){
+                        setStatePlayer(StatePlayer.BOW);
+                        damageType = DAMAGE_TYPE.PHYSICAL;
+                        Arrow arrow = new Arrow(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates().jump(getOrientation().toVector()), 10, 7);
+                        getOwnerArea().registerActor(arrow);
+                        archer = true;
+                        setTimerBow();
+                    }
             }
         }
 
@@ -234,7 +248,9 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             moveIfPressed(RIGHT, keyboard.get(playerKeyBindings.right()));
             moveIfPressed(DOWN, keyboard.get(playerKeyBindings.down()));
             if(isDisplacementOccurs()){
-                currentAnimation.update(deltaTime);
+                if (state != StatePlayer.BOW || !useitem) {
+                    currentAnimation.update(deltaTime);
+                }
 
             }
             else{
@@ -253,6 +269,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         else if (timerStaff <= 0 && (damageType == DAMAGE_TYPE.WATER || damageType == DAMAGE_TYPE.FIRE)) {
             setStatePlayer(StatePlayer.IDLE);
             damageType = null;
+        }
+        else if (timerBow <= 0 && damageType == DAMAGE_TYPE.PHYSICAL && archer) {
+            setStatePlayer(StatePlayer.IDLE);
+            damageType = null;
         } else{
             swordAnimation.update(deltaTime);
             staffAnimation.update(deltaTime);
@@ -268,12 +288,20 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         super.update(deltaTime);
     }
 
+    public boolean getArcher() {
+        return archer;
+    }
+
     public ICoopItem getCurrentItem(){
         return currentItem;
     }
 
     public void setTimerStaff(){
         timerStaff = STAFF_ANIMATION_DURATION * 5;
+    }
+
+    public void setTimerBow(){
+        timerBow = STAFF_ANIMATION_DURATION * 5;
     }
 
     public void setTimerSword(){
@@ -357,7 +385,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
      */
     @Override
     public void draw(Canvas canvas) {
-        if( damageType == DAMAGE_TYPE.PHYSICAL) {
+        if(damageType == DAMAGE_TYPE.PHYSICAL) {
             swordAnimation.draw(canvas);
         }
         else if(damageType == DAMAGE_TYPE.FIRE || damageType == DAMAGE_TYPE.WATER){
@@ -641,10 +669,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 pnjICoop = pnj;
                 pnjInteraction = false;
                 dialog.publish(pnj.getDialogueNon());
-                if (coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 250) {
+                if (coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300) {
                     dialog.publish(pnj.getDialogueOui());
                     woodDisplay.setTotalWood(woodDisplay.getTotalWood() - 250);
                     coinsDisplay.setTotalCoins(coinsDisplay.getTotalCoins() - 200);
+                    inventory.addPocketItem(ICoopItem.BOW, 1);
+                    currentItem = ICoopItem.BOW;
                 }
             }
         }

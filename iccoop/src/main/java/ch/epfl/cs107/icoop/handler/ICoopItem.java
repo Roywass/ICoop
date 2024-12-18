@@ -10,7 +10,9 @@ public enum ICoopItem implements InventoryItem {
     WATERKEY("clé bleu", 0,"icoop/key_blue"),
     FIRESTAFF("baton de feu", 0,"icoop/staff_fire.icon"),
     WATERSTAFF("baton d'eau", 0, "icoop/staff_water.icon"),
-    EXPLOSIVES("explosif", 0, "icoop/explosive");
+    EXPLOSIVES("explosif", 0, "icoop/explosive"),
+    BOW("bow", 0, "icoop/bow.icon"),;
+
 
 
     private final String nom;

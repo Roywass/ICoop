@@ -76,7 +76,7 @@ public class Buisson extends AreaEntity implements Interactable, ICoopInteractio
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
     }
-    
+
     /**
      * Removes the Buisson from the area.
      */
