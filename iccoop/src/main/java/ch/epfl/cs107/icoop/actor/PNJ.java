@@ -9,10 +9,7 @@ import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.engine.actor.Animation;
-import ch.epfl.cs107.play.engine.actor.Dialog;
-import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
-import ch.epfl.cs107.play.engine.actor.Sprite;
+import ch.epfl.cs107.play.engine.actor.*;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.RegionOfInterest;
@@ -30,12 +27,12 @@ import static ch.epfl.cs107.play.math.Orientation.*;
 import static java.nio.file.Files.move;
 
 public class PNJ extends MovableAreaEntity implements Interactable, ICoopInteractionVisitor {
-   private final int MOVE_DURATION = 10;
+    private final int MOVE_DURATION = 4;
 
     private Logic logicDialog;
     private OrientedAnimation animation;
     private OrientedAnimation animationWalking;
-    private OrientedAnimation animationSleeping;
+    private Animation animationSleeping;
     private boolean isActivated = false;
     private Sprite sprite;
     private Sprite spriteTalking;
@@ -43,7 +40,9 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
     private Animation[] animations = new Animation[12];
     private Sprite testSprite;
     private Orientation orientation = Orientation.DOWN;
-    private int timer = 45000;
+    private int timer = -1;
+    private RPGSprite [] sprites = new RPGSprite[MOVE_DURATION];
+
 
     public  PNJ(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
@@ -51,11 +50,7 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
         final Vector anchor = new Vector(-.5f, -.20f);
         final Orientation[] orders = {DOWN , UP, RIGHT , LEFT};
 
-        sprite = new Sprite("icoop/logMonster", 1.f, 1.f, this);
         animationWalking = new OrientedAnimation("icoop/logMonster" , MOVE_DURATION , this , anchor , orders , 4, 2, 2, 32, 32);
-
-        //animationSleeping = new OrientedAnimation("icoop/logMonster.sleeping", MOVE_DURATION, this, anchor, orders, 4, 2, 2, 32, 32);
-
 
         this.logicDialog = Logic.FALSE;
 
@@ -97,15 +92,14 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
 
     @Override
     public void update(float deltaTime){
-        timer -= deltaTime;
-
-
-        if(timer <= 0){
-            animation = animationWalking;
-            animation.update(deltaTime);
+        if(!isDisplacementOccurs()){
             moveRandom();
         }
+         else{
+           resetMotion();
+        }
 
+        animationWalking.update(deltaTime);
         super.update(deltaTime);
     }
 
@@ -142,9 +136,7 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
 
     @Override
     public void draw(Canvas canvas) {
-        sprite.draw(canvas);
         animationWalking.draw(canvas);
-        super.draw(canvas);
     }
 
     public boolean getIsActivated() {
@@ -155,4 +147,3 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
         this.isActivated = isActivated;
     }
 }
-

@@ -19,6 +19,7 @@ public class Branch extends ICoopCollectable implements ICoopInteractionVisitor 
     private Sprite sprite;
     private Animation animation;
     private final static int ANIMATION_DURATION = 24;
+    private int timerBranchImune = -1;
 
     public Branch(Area area, Orientation orientation, DiscreteCoordinates position, int amount) {
         super(area, orientation, position);
@@ -58,11 +59,12 @@ public class Branch extends ICoopCollectable implements ICoopInteractionVisitor 
     public void update(float deltaTime) {
 
         deadTimer -= deltaTime;
+        timerBranchImune -= deltaTime;
 
         if(deadTimer >= 0 && isDead){
             animation.update(deltaTime);
         }
-        if(deadTimer <= 0 && isDead){
+        if(deadTimer <= 0 && isDead && timerBranchImune == 0) {
             leaveArea();
         }
         super.update(deltaTime);
@@ -73,6 +75,22 @@ public class Branch extends ICoopCollectable implements ICoopInteractionVisitor 
     }
     public void setIsDead(boolean isDead) {
         this.isDead = isDead;
+    }
+
+    public int getDeadTimer() {
+        return deadTimer;
+    }
+
+    public boolean getIsDead() {
+        return isDead;
+    }
+
+    public int getTimerBranchImune() {
+        return timerBranchImune;
+    }
+
+    public void setTimerBranchImune(int timerBranchImune) {
+        this.timerBranchImune = timerBranchImune;
     }
 
     public int getAmount() {

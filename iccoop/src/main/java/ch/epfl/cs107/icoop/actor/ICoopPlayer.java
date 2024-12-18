@@ -172,7 +172,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
         switchitem = keyboard.get(playerKeyBindings.switchItem()).isPressed();
         pnjInteraction = keyboard.get(playerKeyBindings.pnjInteraction()).isPressed();
-        System.out.println(pnjInteraction);
+
         switchItem();
         if(!inventory.contains(getCurrentItem())){
             switchItem();
@@ -657,8 +657,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(Branch branch, boolean isCellInteraction) {
-            branch.leaveArea();
-            woodDisplay.increase(branch.getAmount());
+            if(branch.getTimerBranchImune() <= 0) {
+                branch.leaveArea();
+                woodDisplay.increase(branch.getAmount());
+            }
         }
     }
 }
