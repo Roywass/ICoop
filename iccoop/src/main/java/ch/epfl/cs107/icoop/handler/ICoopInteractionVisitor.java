@@ -177,5 +177,7 @@ public interface ICoopInteractionVisitor extends AreaInteractionVisitor {
      * @param isCellInteraction (boolean) indicates if the interaction involves a cell
      */
     default void interactWith(Arrow arrow, boolean isCellInteraction){}
+
+    default void interactWith(Kcolrog kcolrog, boolean isCellInteraction){}
 }
 
