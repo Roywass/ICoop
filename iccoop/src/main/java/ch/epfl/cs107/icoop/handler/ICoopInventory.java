@@ -2,10 +2,19 @@ package ch.epfl.cs107.icoop.handler;
 import ch.epfl.cs107.play.areagame.handler.Inventory;
 import ch.epfl.cs107.play.areagame.handler.InventoryItem;
 
+/**
+ * An inventory specific to the ICoop game.
+ */
+
 public class ICoopInventory extends Inventory {
 
-    public ICoopInventory(String pocketNames) {
-        super(pocketNames);
+    /**
+     * Constructor for ICoopInventory
+     *
+     * @param pocketName (String) the name of the pocket in the inventory, not null
+     */
+    public ICoopInventory(String pocketName) {
+        super(pocketName);
     }
     @Override
     public boolean addPocketItem(InventoryItem item, int quantity) {

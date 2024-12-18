@@ -160,27 +160,12 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
 
     private class ExplosivesIntercationHandler implements ICoopInteractionVisitor {
 
-        /**
-         * Handles the interaction with a rock when the explosive has exploded.
-         * If the explosive has exploded, the rock is removed from the area.
-         *
-         * @param rock (Rock) The rock being interacted with
-         * @param isCellInteraction (boolean) Whether the interaction is based on cell coordinates
-         */
         @Override
         public void interactWith(Rock rock, boolean isCellInteraction) {
             if(hasExploded){
                 rock.leaveArea();
             }
         }
-
-        /**
-         * Handles the interaction with another explosive when the current explosive has exploded.
-         * If the explosive has exploded, the other explosive is activated.
-         *
-         * @param explosives (Explosives) The other explosive being interacted with
-         * @param isCellInteraction (boolean) Whether the interaction is based on cell coordinates
-         */
         @Override
         public void interactWith(Explosives explosives, boolean isCellInteraction) {
             if(hasExploded){
@@ -188,13 +173,7 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
             }
 
         }
-        /**
-         * Handles the interaction with an elemental wall when the explosive has exploded.
-         * If the explosive has exploded, the wall's logic is set to false and the wall is removed from the area.
-         *
-         * @param wall (ElementalWall) The elemental wall being interacted with
-         * @param isCellInteraction (boolean) Whether the interaction is based on cell coordinates
-         */
+
         @Override
         public void interactWith(ElementalWall wall, boolean isCellInteraction) {
             if(hasExploded){
@@ -203,13 +182,6 @@ public class Explosives extends ICoopCollectable implements Interactor, ICoopInt
 
             }
         }
-        /**
-         * Handles the interaction with a player when the explosive has exploded.
-         * If the player is not immune, the player receives damage and becomes immune for a short period.
-         *
-         * @param player (ICoopPlayer) The player being interacted with
-         * @param isCellInteraction (boolean) Whether the interaction is based on cell coordinates
-         */
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             if(hasExploded) {
