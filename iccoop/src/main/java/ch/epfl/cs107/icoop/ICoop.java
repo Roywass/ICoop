@@ -64,6 +64,9 @@ public class ICoop extends AreaGame implements DialogHandler {
     }
 
     /**
+     * Updates the game state, handling player interactions, area transitions, dialog updates,
+     * camera scaling, and resets for the game or the current area.
+     *
      * @param deltaTime elapsed time since last update, in seconds, non-negative
      */
     @Override
