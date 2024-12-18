@@ -105,7 +105,6 @@ public class ICoop extends AreaGame implements DialogHandler {
             centerOfMass = new CenterOfMass(playerFire, playerWater);
             centerOfMass.centerCamera(getCurrentArea());
             dialogActif = null;
-
         }
 
 

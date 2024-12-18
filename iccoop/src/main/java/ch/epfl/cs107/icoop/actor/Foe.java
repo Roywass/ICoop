@@ -53,6 +53,8 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
         }
         if(deadTimer <= 0 && isDead){
             leaveArea();
+            getOwnerArea().registerActor(new Coin(getOwnerArea(), Orientation.DOWN, getCurrentMainCellCoordinates(), 10));
+
         }
 
 

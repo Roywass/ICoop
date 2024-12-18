@@ -13,12 +13,12 @@ public final class KeyBindings {
     /**
      * Keys used for the red player.
      */
-    public static final PlayerKeyBindings RED_PLAYER_KEY_BINDINGS = new PlayerKeyBindings(Z, Q, S, D, A, E);
+    public static final PlayerKeyBindings RED_PLAYER_KEY_BINDINGS = new PlayerKeyBindings(Z, Q, S, D, A, E, G);
 
     /**
      * Touches utilisées pour le joueur bleu.
      */
-    public static final PlayerKeyBindings BLUE_PLAYER_KEY_BINDINGS = new PlayerKeyBindings(KeyEvent.VK_UP, KeyEvent.VK_LEFT, KeyEvent.VK_DOWN, KeyEvent.VK_RIGHT, U, O);
+    public static final PlayerKeyBindings BLUE_PLAYER_KEY_BINDINGS = new PlayerKeyBindings(KeyEvent.VK_UP, KeyEvent.VK_LEFT, KeyEvent.VK_DOWN, KeyEvent.VK_RIGHT, U, O, G);
     /**
      * Key to move on to the next dialogue.
      */
@@ -46,6 +46,6 @@ public final class KeyBindings {
      * @param switchItem Pour changer d'objet en main
      * @param useItem    Pour utiliser l'objet en main
      */
-    public record PlayerKeyBindings(int up, int left, int down, int right, int switchItem, int useItem) {
+    public record PlayerKeyBindings(int up, int left, int down, int right, int switchItem, int useItem, int pnjInteraction) {
     }
 }

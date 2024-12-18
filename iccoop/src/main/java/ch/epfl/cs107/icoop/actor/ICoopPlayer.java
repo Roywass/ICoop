@@ -90,6 +90,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private boolean verifDialogueFinale = false;
     private CoinsDisplay coinsDisplay = new CoinsDisplay(300);
     private WoodDisplay woodDisplay = new WoodDisplay(0);
+    private PNJ pnjICoop;
+    private boolean pnjInteraction = false;
 
 
     public enum StatePlayer {
@@ -169,6 +171,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         Keyboard keyboard = getOwnerArea().getKeyboard();
         useitem = keyboard.get(playerKeyBindings.useItem()).isPressed();
         switchitem = keyboard.get(playerKeyBindings.switchItem()).isPressed();
+        pnjInteraction = keyboard.get(playerKeyBindings.pnjInteraction()).isPressed();
 
         switchItem();
         if(!inventory.contains(getCurrentItem())){
@@ -238,6 +241,13 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 resetMotion();
             }
             canPublish = true;
+        }
+
+        if(pnjICoop != null && pnjInteraction) {
+            pnjICoop.setIsActivated(true);
+            pnjInteraction = false;
+        } else if(pnjICoop != null){
+            pnjICoop.setIsActivated(false);
         }
 
 
@@ -635,7 +645,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(PNJ pnj, boolean isCellInteraction) {
-            if(timerDialog <= 0) {
+            pnjICoop = pnj;
+            if(pnj.getIsActivated() && timerDialog <= 0) {
                 dialog.publish(pnj.getDialogueNon());
                 timerDialog = 60;
                 if(coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 250){
@@ -648,7 +659,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(Buisson buisson, boolean isCellInteraction) {
-            buisson.setDeadTimer(5);
+            buisson.setDeadTimer(2);
             buisson.setIsDead(true);
         }
 

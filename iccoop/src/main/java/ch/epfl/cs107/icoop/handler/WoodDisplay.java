@@ -29,7 +29,7 @@ public class WoodDisplay implements Graphics {
     public WoodDisplay(int totalWood) {
         this.totalWood = totalWood;
         // Fond
-        background = new Sprite("icoop/coinsDisplay", 4.0f, 1.8f, null);
+        background = new Sprite("icoop/woodDisplay", 4.7f, 4.7f, null);
 
         // Chargement des chiffres
         for (int i = 0; i < 10; i++) {
@@ -69,14 +69,14 @@ public class WoodDisplay implements Graphics {
 
         // Position du background : on le place en haut à droite de l'écran.
         float bgWidth = 4.0f; // largeur du fond
-        Vector bgPos = anchor.add(new Vector(width - bgWidth - 2.0f, height - 2.0f));
+        Vector bgPos = anchor.add(new Vector(width - bgWidth - 2.4f, height -3.48f));
         background.setRelativeTransform(Transform.I.translated(bgPos.x, bgPos.y));
         background.draw(canvas);
 
         // Positions des chiffres à l'intérieur du background
         // Positions des chiffres à l'intérieur du background
-        float startX = bgPos.x + 1.7f;
-        float startY = bgPos.y + 0.53f;
+        float startX = bgPos.x + 2.05f;
+        float startY = bgPos.y + 2.1f;
         float offset = 0.65f; // Décalage positif pour aller vers la droite
 
 // Afficher les chiffres dans l'ordre : centaines à gauche, unités à droite
