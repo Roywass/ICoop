@@ -30,7 +30,7 @@ public class SanctumEntrance extends ICoopArea {
         registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,14), "Spawn", Logic.TRUE, coords, otherCell));
 
 
-        registerActor(new PNJ(this, Orientation.RIGHT, new DiscreteCoordinates(6,6), "sanctum_entrance", true));
+        registerActor(new PNJ(this, Orientation.RIGHT, new DiscreteCoordinates(6,6), "sanctum_pas_echange", "sanctum_echange",true));
 
     }
 

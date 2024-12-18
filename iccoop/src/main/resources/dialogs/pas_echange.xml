@@ -1,5 +1,7 @@
 <strings id="pas_exchange">
-    <string name="game_name">DE L'ARGENT ET DU BOIS !!!! </string>
-    <string name="game_name">AMENE EN UN MAX(300 PIECE et 250 bois) !!!!</string>
-    <string name="game_name">BONNE CHANCE CHAMPION ET CHAMPIONNE</string>
+    <string name="game_name">Hein ? Qui ose me réveiller ?!</string>
+    <string name="game_name">Je suis le maître de cette forêt, l'Esprit du Tronc !</string>
+    <string name="game_name">Si tu veux mon aide, tu devras prouver ta valeur.</string>
+    <string name="game_name">Ramène-moi 300 pièces d'or et 250 rondins de bois.</string>
+    <string name="game_name">Alors, et seulement alors, je t'aiderai.</string>
 </strings>

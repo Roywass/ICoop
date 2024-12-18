@@ -1,4 +1,6 @@
 <strings id="welcome">
-    <string name="game_name">Félicitations ! Vous vous êtes échappés du piège de la Reine.</string>
-    <string name="game_name">À vous d'améliorer le jeu à votre convenance.</string>
+    <string name="game_name">Bienvenue dans la salle du manoir.</string>
+    <string name="game_name">Une fois cette porte franchie, il n'y a plus de retour en arrière possible.</string>
+    <string name="game_name">Les ressources accumulées tout au long de votre périple, pourront fortement vous servir.</string>
+    <string name="game_name">Le chemin n'est plus long. Je commence a voir la lumière au bout du tunnel...</string>
 </strings>

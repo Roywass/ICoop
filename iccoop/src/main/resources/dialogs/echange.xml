@@ -1,4 +1,9 @@
 <strings id="exchange">
-    <string name="game_name">CHAMPION ET CHAMPIONNE DU MONDE !!!!</string>
-    <string name="game_name">VOICI TA RECOMPENSE !!!!</string>
+    <string name="game_name">Impressionnant ! Tu l'as vraiment fait !</string>
+    <string name="game_name">Pour être honnête, je ne pensais pas que tu réussirais.</string>
+    <string name="game_name">Je suppose que, comme tous les autres, tu es ici pour chasser Kcolrog le Beau.</string>
+    <string name="game_name">Si c'est le cas, je connais quelqu'un qui pourrait sûrement t'aider.</string>
+    <string name="game_name">À cette heure-ci, il doit sûrement se reposer dans le manoir.</string>
+    <string name="game_name">Je te souhaite bonne route... et bonne chance surtout !</string>
 </strings>
+
