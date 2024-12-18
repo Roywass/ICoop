@@ -41,6 +41,6 @@ x
 
 **Arena** : Une zone dans laquelle les personnages seront piégés et devront s'échapper (casser les rocher à l'aide des batons pour récupérer les clés et ainsi faire apparaitre le portail).
 
-**Sanctum Entrance** : La zone finale où le boss vous attend. Pour le vaincre, il faudra avoir récolté suffisamment de ressources (bois et pieces) pour acheter un arc, indispensable pour vaincre le boss. Ainsi, vous pourrez retourner au Spawn à l'aide d'un portail. Il est vivement conseillé de parler deux fois au PNJ avec les deux personnages pour récupérer un arc.
+**Sanctum Entrance** : La zone finale où le boss vous attend. Pour le vaincre, il faudra avoir récolté suffisamment de ressources (bois et pieces) pour acheter un arc, utile pour vaincre le boss. Ainsi, vous pourrez retourner au Spawn à l'aide d'un portail. Il est vivement conseillé de parler deux fois au PNJ avec les deux personnages pour récupérer un arc.
 
 ***Fin***
