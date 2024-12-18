@@ -98,7 +98,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
         foePosition = getPosition();
         if(getHealth().isOn()) {
-            if(timer <= 0 && !getIsImmune() && getHealth().isOn()){
+            if(timer <= 0 && getIsNotImmune() && getHealth().isOn()){
                 switch(stateFoe){
                     case IDLE:
                         speedFactor = 2;

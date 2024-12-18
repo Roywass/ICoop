@@ -18,13 +18,23 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Represents an elemental wall that can be interacted with.
+ */
 public class ElementalWall extends AreaEntity implements ElementalEntity, Interactable, Interactor {
     private Logic logic;
-    private WallIntercationHandler handler;
-    private Sprite[] wallSprites;
-    private String spriteName;
+    private final WallIntercationHandler handler;
+    private final Sprite[] wallSprites;
+    private final String spriteName;
     private ICoopPlayer playerICoop;
 
+    /**
+     * @param area (Area) the area to which the wall belongs
+     * @param orientation (Orientation) the orientation of the wall
+     * @param position (DiscreteCoordinates) the position in the grid
+     * @param logic (Logic) if the wall is activated
+     * @param spriteName (String) the name of the sprite used for the wall
+     */
     public ElementalWall(Area area, Orientation orientation, DiscreteCoordinates position, Logic logic, String spriteName) {
         super(area, orientation, position);
         this.logic = logic;
@@ -40,13 +50,28 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
         }
     }
 
+    /**
+     * Sets the logic for the wall
+     *
+     * @param logic (Logic) the new logic that will control the wall's activation
+     */
     public void setLogic(Logic logic) {
         this.logic = logic;
     }
+
+    /**
+     * Removes the wall from the area
+     */
     public void leaveArea(){
         getOwnerArea().unregisterActor(this);
 
     }
+
+    /**
+     * Gets the current logic of the wall
+     *
+     * @return (Logic) the current logic that controls the wall's activation
+     */
     public Logic getLogic() {
         return logic;
     }
@@ -79,9 +104,7 @@ public class ElementalWall extends AreaEntity implements ElementalEntity, Intera
     }
     @Override
     public List<DiscreteCoordinates> getFieldOfViewCells() {
-        List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
-
-        return fieldOfView;
+        return new ArrayList<>();
     }
     @Override
     public void interactWith(Interactable other, boolean isCellInteraction) {

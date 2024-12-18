@@ -7,23 +7,16 @@ import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.areagame.handler.InventoryItem;
-import ch.epfl.cs107.play.engine.actor.Entity;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
-import ch.epfl.cs107.play.signal.logic.Logic;
-import ch.epfl.cs107.play.signal.logic.Or;
 import ch.epfl.cs107.play.window.Button;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
-import ch.epfl.cs107.icoop.actor.Explosives;
 
-import javax.swing.text.JTextComponent;
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -621,7 +614,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
-            if (!bombFoe.getIsImmune() && bombFoe.getStateFoe() != BombFoe.StateFoe.PROTECT && bombFoe.canTakeDamages(damageType)) {
+            if (bombFoe.getIsNotImmune() && bombFoe.getStateFoe() != BombFoe.StateFoe.PROTECT && bombFoe.canTakeDamages(damageType)) {
                 bombFoe.getHealth().decrease(2);
                 bombFoe.setIsImmune(true);
             }
@@ -629,7 +622,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
-            if (!hellSkull.getIsImmune() && hellSkull.canTakeDamages(damageType)) {
+            if (hellSkull.getIsNotImmune() && hellSkull.canTakeDamages(damageType)) {
                 hellSkull.getHealth().decrease(2);
                 hellSkull.setIsImmune(true);
             }

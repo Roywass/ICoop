@@ -1,9 +1,19 @@
 package ch.epfl.cs107.icoop.actor;
 
+/**
+ * Interface for entities that have an elemental type
+ */
 public interface ElementalEntity {
-    public Element getElement();
+    /**
+     *
+     * @return (Element) The element of the entity
+     */
+    Element getElement();
 
-    public enum Element {
+    /**
+     * Enum representing possible elemental types
+     */
+    enum Element {
         WATER, FIRE
     }
 

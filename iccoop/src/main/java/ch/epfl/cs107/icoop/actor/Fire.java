@@ -12,13 +12,22 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Fire is a projectile that interacts with players and explosives.
+ */
 public class Fire extends Projectile implements ICoopInteractionVisitor, Interactor {
-    private Animation animation;
-    private ICoopPlayer playerICoop;
-    private Explosives bombActivated;
-    private FireIntercationHandler handler;
+    private final Animation animation;
+    private final FireIntercationHandler handler;
 
-
+    /**
+     * Creates a fire projectile
+     *
+     * @param area (Area) the area where the fire is created
+     * @param orientation (Orientation) initial direction of the fire
+     * @param position (DiscreteCoordinates) initial position of the fire
+     * @param speed (double) speed of the fire
+     * @param maxDist (int) maximum distance the fire can travel
+     */
     public Fire(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist) {
         super(area, orientation, position, speed, maxDist);
 
@@ -39,11 +48,6 @@ public class Fire extends Projectile implements ICoopInteractionVisitor, Interac
     }
 
     @Override
-    public boolean takeCellSpace() {
-        return false;
-    }
-
-    @Override
     public void interactWith(Interactable other, boolean isCellInteraction){
         other.acceptInteraction(handler, isCellInteraction);
     }
@@ -51,10 +55,6 @@ public class Fire extends Projectile implements ICoopInteractionVisitor, Interac
     @Override
     public boolean isCellInteractable(){
         return true;
-    }
-    @Override
-    public boolean isViewInteractable(){
-        return false;
     }
 
     @Override
@@ -85,24 +85,22 @@ public class Fire extends Projectile implements ICoopInteractionVisitor, Interac
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
-            playerICoop = player;
 
-            if(!playerICoop.getIsImmune() && playerICoop.getElement() != ElementalEntity.Element.FIRE) {
-                playerICoop.getHealth().decrease(1);
-                playerICoop.setIsImmune(true);
+            if(!player.getIsImmune() && player.getElement() != ElementalEntity.Element.FIRE) {
+                player.getHealth().decrease(1);
+                player.setIsImmune(true);
                 leaveArea();
             }
         }
 
         @Override
         public void interactWith(Explosives explosive, boolean isCellInteraction) {
-            bombActivated = explosive;
             leaveArea();
             if(isCellInteractable()) {
-                bombActivated.isActivated();
+                explosive.isActivated();
 
-                if(bombActivated.gethasExploded()) {
-                    bombActivated.leaveArea();
+                if(explosive.gethasExploded()) {
+                    explosive.leaveArea();
                 }
             }
         }

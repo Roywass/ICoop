@@ -130,7 +130,7 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
         @Override
         public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
             hellSkullICoop = hellSkull;
-            if(!hellSkullICoop.getIsImmune() &&  hellSkullICoop.canTakeDamages(damageType)) {
+            if(hellSkullICoop.getIsNotImmune() &&  hellSkullICoop.canTakeDamages(damageType)) {
                 hellSkullICoop.getHealth().decrease(1);
                 hellSkullICoop.setIsImmune(true);
                 leaveArea();
@@ -140,7 +140,7 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
         @Override
         public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
             bombFoeICoop = bombFoe;
-            if(!bombFoeICoop.getIsImmune() &&  bombFoeICoop.canTakeDamages(damageType)) {
+            if(bombFoeICoop.getIsNotImmune() &&  bombFoeICoop.canTakeDamages(damageType)) {
                 bombFoeICoop.getHealth().decrease(1);
                 bombFoeICoop.setIsImmune(true);
                 leaveArea();
