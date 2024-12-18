@@ -5,7 +5,6 @@ import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.engine.actor.Animation;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
@@ -14,14 +13,22 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents an arrow projectile in the game.
+ */
 public class Arrow extends Projectile implements ICoopInteractionVisitor, Interactor {
-    private Animation animation;
-    private ICoopPlayer playerICoop;
-    private Explosives bombActivated;
-    private ArrowIntercationHandler handler;
+    private final ArrowIntercationHandler handler;
     private Sprite sprite;
 
-
+    /**
+     * Creates an Arrow
+     *
+     * @param area (Area) the area where the arrow is created
+     * @param orientation (Orientation) initial direction of the arrow
+     * @param position (DiscreteCoordinates) initial position of the arrow
+     * @param speed (double) speed of the arrow
+     * @param maxDist (int) maximum distance the arrow can travel
+     */
     public Arrow(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist) {
         super(area, orientation, position, speed, maxDist);
 
@@ -62,11 +69,6 @@ public class Arrow extends Projectile implements ICoopInteractionVisitor, Intera
     }
 
     @Override
-    public boolean takeCellSpace() {
-        return false;
-    }
-
-    @Override
     public void interactWith(Interactable other, boolean isCellInteraction){
         other.acceptInteraction(handler, isCellInteraction);
     }
@@ -74,10 +76,6 @@ public class Arrow extends Projectile implements ICoopInteractionVisitor, Intera
     @Override
     public boolean isCellInteractable(){
         return true;
-    }
-    @Override
-    public boolean isViewInteractable(){
-        return false;
     }
 
     @Override
@@ -89,8 +87,7 @@ public class Arrow extends Projectile implements ICoopInteractionVisitor, Intera
 
     @Override
     public List<DiscreteCoordinates> getFieldOfViewCells() {
-        List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
-        return fieldOfView;
+        return new ArrayList<>();
     }
 
     @Override
@@ -107,23 +104,21 @@ public class Arrow extends Projectile implements ICoopInteractionVisitor, Intera
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
-            playerICoop = player;
-            if(playerICoop.getIsNotImmune() && !playerICoop.getArcher()) {
-                playerICoop.getHealth().decrease(1);
-                playerICoop.setIsImmune(true);
+            if(player.getIsNotImmune() && !player.getArcher()) {
+                player.getHealth().decrease(1);
+                player.setIsImmune(true);
                 leaveArea();
             }
         }
 
         @Override
         public void interactWith(Explosives explosive, boolean isCellInteraction) {
-            bombActivated = explosive;
             leaveArea();
             if(isCellInteractable()) {
-                bombActivated.isActivated();
+                explosive.isActivated();
 
-                if(bombActivated.gethasExploded()) {
-                    bombActivated.leaveArea();
+                if(explosive.gethasExploded()) {
+                    explosive.leaveArea();
                 }
             }
         }

@@ -13,23 +13,19 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * StaffProjectile is a projectile that interacts with some entities
+ */
 public class StaffProjectile extends Projectile implements ICoopInteractionVisitor, Interactor {
 
     private Animation animation;
-    private ICoopPlayer playerICoop;
-    private HellSkull hellSkullICoop;
-    private BombFoe bombFoeICoop;
-    private Rock brokenRock;
-    private Explosives bombActivated;
     private final static int ANIMATION_DURATION = 12;
-    private StaffProjectileIntercationHandler handler;
+    private final StaffProjectileIntercationHandler handler;
     private DamageType.DAMAGE_TYPE damageType = DamageType.DAMAGE_TYPE.FIRE;
-    private ElementalEntity.Element element;
 
     public StaffProjectile(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist, ElementalEntity.Element element) {
         super(area, orientation, position, speed, maxDist);
 
-        this.element = element;
         this.handler = new StaffProjectileIntercationHandler();
 
         if(element == ElementalEntity.Element.FIRE) {
@@ -55,11 +51,6 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
     }
 
     @Override
-    public boolean takeCellSpace() {
-        return false;
-    }
-
-    @Override
     public void interactWith(Interactable other, boolean isCellInteraction){
         other.acceptInteraction(handler, isCellInteraction);
     }
@@ -67,10 +58,6 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
     @Override
     public boolean isCellInteractable(){
         return true;
-    }
-    @Override
-    public boolean isViewInteractable(){
-        return false;
     }
 
     @Override
@@ -101,48 +88,43 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
-            playerICoop = player;
-            if(playerICoop.getIsNotImmune() &&  playerICoop.canTakeDamages(damageType)) {
+            if(player.getIsNotImmune() &&  player.canTakeDamages(damageType)) {
                 leaveArea();
-                playerICoop.getHealth().decrease(1);
-                playerICoop.setIsImmune(true);
+                player.getHealth().decrease(1);
+                player.setIsImmune(true);
             }
         }
 
         @Override
         public void interactWith(Explosives explosive, boolean isCellInteraction) {
-            bombActivated = explosive;
             leaveArea();
             if(isCellInteractable()) {
-                bombActivated.isActivated();
-                if(bombActivated.gethasExploded()) {
-                    bombActivated.leaveArea();
+                explosive.isActivated();
+                if(explosive.gethasExploded()) {
+                    explosive.leaveArea();
                 }
             }
         }
 
         @Override
         public void interactWith(Rock rock, boolean isCellInteraction) {
-            brokenRock = rock;
-            brokenRock.leaveArea();
+            rock.leaveArea();
         }
 
         @Override
         public void interactWith(HellSkull hellSkull, boolean isCellInteraction) {
-            hellSkullICoop = hellSkull;
-            if(hellSkullICoop.getIsNotImmune() &&  hellSkullICoop.canTakeDamages(damageType)) {
-                hellSkullICoop.getHealth().decrease(1);
-                hellSkullICoop.setIsImmune(true);
+            if(hellSkull.getIsNotImmune() &&  hellSkull.canTakeDamages(damageType)) {
+                hellSkull.getHealth().decrease(1);
+                hellSkull.setIsImmune(true);
                 leaveArea();
             }
         }
 
         @Override
         public void interactWith(BombFoe bombFoe, boolean isCellInteraction) {
-            bombFoeICoop = bombFoe;
-            if(bombFoeICoop.getIsNotImmune() &&  bombFoeICoop.canTakeDamages(damageType)) {
-                bombFoeICoop.getHealth().decrease(1);
-                bombFoeICoop.setIsImmune(true);
+            if(bombFoe.getIsNotImmune() &&  bombFoe.canTakeDamages(damageType)) {
+                bombFoe.getHealth().decrease(1);
+                bombFoe.setIsImmune(true);
                 leaveArea();
 
             }

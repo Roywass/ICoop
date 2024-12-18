@@ -21,6 +21,8 @@ public class Door extends AreaEntity implements ICoopInteractionVisitor {
     private final String destination;
 
     /**
+     * Create a new Door instance
+     *
      * @param area (Area) area to which the door belongs
      * @param orientation (Orientation) the initial orientation of the door
      * @param cellPrincipale (DiscreteCoordinates) the main position in the grid
