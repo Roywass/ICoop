@@ -19,8 +19,15 @@ import static ch.epfl.cs107.play.math.DiscreteCoordinates.distanceBetween;
 import static ch.epfl.cs107.play.math.Orientation.*;
 import static java.util.Collections.singletonList;
 
+
+/**
+ * BombFoe is an enemy actor with states (IDLE, PROTECT, ATTACK)
+ */
 public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor, DamageType {
 
+    /**
+     * Represents the possible states of the BombFoe (IDLE,PROTECT and ATTACK)
+     */
     public enum StateFoe {
         IDLE,
         PROTECT,
@@ -28,31 +35,32 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
         StateFoe() {}
     }
-
-    private final static int MAX_LIFE = 2;
     private final static int ANIMATION_DURATION = 24;
     private final static int TEMPS_INACTION = 24;
     private final static int MOVE_DURATION = 18;
 
     private OrientedAnimation animation;
-    private OrientedAnimation currentAnimation;
-    private OrientedAnimation animationProtect;
+    private final OrientedAnimation currentAnimation;
+    private final OrientedAnimation animationProtect;
     private Orientation orientation = Orientation.DOWN;
     private Vector foePosition;
     private int speedFactor = 1;
     private StateFoe stateFoe = StateFoe.IDLE;
     private ICoopPlayer playerICoop;
-    private BombFoeIntercationHandler handler;
-    private int timer = -1;
-    private boolean immune = false;
+    private final BombFoeIntercationHandler handler;
+    private int timer = 0;
 
-    private DiscreteCoordinates foeCoord;
-
+    /**
+     * Creates a BombFoe instance
+     *
+     * @param area (Area) The area where the BombFoe is located
+     * @param orientation (Orientation) The initial orientation of the BombFoe
+     * @param position (DiscreteCoordinates) The position of the BombFoe
+     */
     public BombFoe(Area area, Orientation orientation, DiscreteCoordinates position){
         super(area, orientation, position);
 
         this.handler = new BombFoeIntercationHandler();
-        this.timer = 0;
 
         final Vector anchor = new Vector(-0.5f, 0);
         final Orientation[] orders = {DOWN , RIGHT , UP, LEFT};
@@ -66,16 +74,29 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
         this.stateFoe = stateFoe;
     }
 
+    /**
+     * Gets the current state of the BombFoe
+     *
+     * @return (StateFoe) The current state
+     */
     public StateFoe getStateFoe() {
         return stateFoe;
     }
 
+
+    /**
+     * Updates the BombFoe's behavior based on elapsed time and current state
+     * - In IDLE state, the BombFoe moves randomly
+     * - In ATTACK state, it checks for nearby players and uses explosives or moves toward the player
+     * - In PROTECT state, it stays inactive for a set period before returning to IDLE
+     *
+     * @param deltaTime (float) The time elapsed since the last update, used to adjust animations and timers
+     */
     @Override
     public void update(float deltaTime) {
         timer -= deltaTime;
 
         foePosition = getPosition();
-        foeCoord = getCurrentMainCellCoordinates().jump(getOrientation().toVector().mul(2));
         if(getHealth().isOn()) {
             if(timer <= 0 && !getIsImmune() && getHealth().isOn()){
                 switch(stateFoe){
@@ -87,7 +108,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
                     case ATTACK:
                         speedFactor = 3;
-                        Explosives explosives = new Explosives(getOwnerArea(), Orientation.UP, getFieldOfViewCells().get(0));
+                        Explosives explosives = new Explosives(getOwnerArea(), Orientation.UP, getFieldOfViewCells().getFirst());
                         if(playerICoop!= null && distanceBetween(playerICoop.getCurrentMainCellCoordinates(), getCurrentMainCellCoordinates()) <= 2 && getOwnerArea().canEnterAreaCells(explosives, getFieldOfViewCells())){
                             getOwnerArea().registerActor(explosives);
                             explosives.isActivated();
@@ -135,6 +156,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
         }
         super.draw(canvas);
     }
+
 
     private void setRandomTimer() {
         timer = RandomGenerator.getInstance().nextInt(TEMPS_INACTION);
@@ -190,11 +212,6 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     }
 
     @Override
-    public boolean takeCellSpace() {
-        return true;
-    }
-
-    @Override
     public void interactWith(Interactable other, boolean isCellInteraction){
         other.acceptInteraction(handler, isCellInteraction);
     }
@@ -219,6 +236,13 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
         return singletonList(getCurrentMainCellCoordinates());
     }
 
+    /**
+     * Returns the list of cells of the BombFoe's field of view
+     * If the state is ATTACK, the field of view is the adjacent cell in the current direction
+     * - Otherwise, the field of view consists of the next 8 cells in the current direction
+     *
+     * @return (List<DiscreteCoordinates>) A list of coordinates within the BombFoe's field of view
+     */
     @Override
     public List<DiscreteCoordinates> getFieldOfViewCells() {
         List<DiscreteCoordinates> fieldOfView = new ArrayList<>();
@@ -252,6 +276,12 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
 
     private class BombFoeIntercationHandler implements ICoopInteractionVisitor {
 
+        /**
+         * Changes the BombFoe's state to ATTACK if it's not in PROTECT state upon interacting with a player.
+         *
+         * @param player the player interacting with the BombFoe
+         * @param isCellInteraction (boolean) Whether the interaction is based on cell coordinates
+         */
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
