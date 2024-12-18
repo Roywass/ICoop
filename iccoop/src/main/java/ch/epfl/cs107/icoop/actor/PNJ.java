@@ -34,10 +34,19 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
     private OrientedAnimation animationWalking;
     private Orientation orientation = Orientation.DOWN;
     private int timer = -1;
+    private String dialogName;
+    private String dialogNameEnd;
+    private boolean twoSteps;
+    private boolean changer;
 
 
-    public  PNJ(Area area, Orientation orientation, DiscreteCoordinates position) {
+    public PNJ(Area area, Orientation orientation, DiscreteCoordinates position, String dialogNameBegin, String dialogNameEnd, boolean changer) {
         super(area, orientation, position);
+        this.dialogName = dialogNameBegin;
+        this.dialogNameEnd = dialogNameEnd;
+        this.changer = changer;
+        this.twoSteps = true;
+
 
         final Vector anchor = new Vector(-0.5f, 0);
         final Orientation[] orders = {DOWN , UP, RIGHT , LEFT};
@@ -45,13 +54,33 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
         animationWalking = new OrientedAnimation("icoop/logMonster" , MOVE_DURATION/3 , this , anchor , orders , 4, 2, 2, 32, 32);
 
         this.logicDialog = Logic.FALSE;
+    }
 
+    public PNJ(Area area, Orientation orientation, DiscreteCoordinates position, String dialogName, boolean changer) {
+        super(area, orientation, position);
+        this.dialogName = dialogName;
+        this.changer = changer;
+        twoSteps = false;
+
+        final Vector anchor = new Vector(-0.5f, 0);
+        final Orientation[] orders = {DOWN , UP, RIGHT , LEFT};
+
+        animationWalking = new OrientedAnimation("icoop/logMonster" , MOVE_DURATION/3 , this , anchor , orders , 4, 2, 2, 32, 32);
+
+        this.logicDialog = Logic.FALSE;
     }
-    public Dialog getDialogueNon() {
-        return new Dialog("pas_echange");
+
+    public boolean getChanger() {
+        return changer;
     }
-    public Dialog getDialogueOui() {
-        return new Dialog("echange");
+    public boolean getTwoSteps() {
+        return twoSteps;
+    }
+    public Dialog getDialogue() {
+        return new Dialog(dialogName);
+    }
+    public Dialog getDialogueEnd() {
+        return new Dialog(dialogNameEnd);
     }
 
     @Override

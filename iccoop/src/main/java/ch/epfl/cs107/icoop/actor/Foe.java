@@ -135,7 +135,7 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
     public void setDeadTimer(int deadTimer) {
         this.deadTimer = deadTimer;
     }
-    
+
     /**
      * Sets the death state of the foe
      *

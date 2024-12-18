@@ -1,6 +1,8 @@
 package ch.epfl.cs107.icoop.area.maps;
 
 import ch.epfl.cs107.icoop.actor.Door;
+import ch.epfl.cs107.icoop.actor.PNJ;
+import ch.epfl.cs107.icoop.actor.Teleporter;
 import ch.epfl.cs107.icoop.area.ICoopArea;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
@@ -23,9 +25,13 @@ public class SanctumEntrance extends ICoopArea {
 
         registerActor(new Background(this));
 
-        otherCell = List.of(new DiscreteCoordinates(9,1));
+        otherCell = List.of();
         DiscreteCoordinates [] coords = {new DiscreteCoordinates(5,10), new DiscreteCoordinates(7,10)};
-        registerActor(new Door(this, Orientation.DOWN, new DiscreteCoordinates(10,1), "Spawn", Logic.TRUE, coords , otherCell));
+        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,14), "Spawn", Logic.TRUE, coords, otherCell));
+
+
+        registerActor(new PNJ(this, Orientation.RIGHT, new DiscreteCoordinates(6,6), "sanctum_entrance", true));
+
     }
 
     @Override

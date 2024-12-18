@@ -7,16 +7,23 @@ import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.areagame.handler.InventoryItem;
+import ch.epfl.cs107.play.engine.actor.Entity;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
+import ch.epfl.cs107.play.signal.logic.Logic;
+import ch.epfl.cs107.play.signal.logic.Or;
 import ch.epfl.cs107.play.window.Button;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
+import ch.epfl.cs107.icoop.actor.Explosives;
 
+import javax.swing.text.JTextComponent;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -661,9 +668,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             if(state != StatePlayer.SWORD) {
                 pnjICoop = pnj;
                 pnjInteraction = false;
-                dialog.publish(pnj.getDialogueNon());
-                if (coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300) {
-                    dialog.publish(pnj.getDialogueOui());
+                dialog.publish(pnj.getDialogue());
+                if (pnjICoop.getTwoSteps() && coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300) {
+                    dialog.publish(pnj.getDialogueEnd());
+                }
+
+                if(pnjICoop.getChanger() && coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300 ){
                     woodDisplay.setTotalWood(woodDisplay.getTotalWood() - 250);
                     coinsDisplay.setTotalCoins(coinsDisplay.getTotalCoins() - 200);
                     inventory.addPocketItem(ICoopItem.BOW, 1);

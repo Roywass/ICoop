@@ -122,6 +122,9 @@ public class Health implements Graphics, Logic{
         healthPoints = Math.max(0, healthPoints - amount);
     }
 
+    /**
+     * Resets the health points to the maximum value.
+     */
     public void resetHealth() {
         healthPoints = maxHealth;
     }

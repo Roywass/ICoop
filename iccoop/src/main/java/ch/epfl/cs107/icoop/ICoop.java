@@ -3,10 +3,7 @@ package ch.epfl.cs107.icoop;
 
 import ch.epfl.cs107.icoop.actor.*;
 import ch.epfl.cs107.icoop.area.ICoopArea;
-import ch.epfl.cs107.icoop.area.maps.Arena;
-import ch.epfl.cs107.icoop.area.maps.Maze;
-import ch.epfl.cs107.icoop.area.maps.OrbWay;
-import ch.epfl.cs107.icoop.area.maps.Spawn;
+import ch.epfl.cs107.icoop.area.maps.*;
 import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.areagame.area.Area;
@@ -26,7 +23,7 @@ import ch.epfl.cs107.play.window.Window;
 
 public class ICoop extends AreaGame implements DialogHandler {
 
-    private final String[] areas = {"Spawn", "OrbWay", "Maze", "Arena"};
+    private final String[] areas = {"Spawn", "OrbWay", "Maze", "Arena", "SanctumEntrance"};
     private ICoopPlayer playerFire;
     private ICoopPlayer playerWater;
     private int areaIndex;
@@ -39,6 +36,7 @@ public class ICoop extends AreaGame implements DialogHandler {
     private Arena arena = new Arena();
     private Maze maze = new Maze();
     private OrbWay orbWay = new OrbWay();
+    private SanctumEntrance sanctumEntrance = new SanctumEntrance();
     private Spawn spawn = new Spawn(this, new MultipleAnd(orbWay, maze, arena ));
 
 
@@ -50,7 +48,9 @@ public class ICoop extends AreaGame implements DialogHandler {
         addArea(spawn);
         addArea(orbWay);
         addArea(maze);
+        addArea(sanctumEntrance);
         addArea(arena);
+
     }
 
     /**
@@ -90,6 +90,7 @@ public class ICoop extends AreaGame implements DialogHandler {
             arena = new Arena();
             maze = new Maze();
             orbWay = new OrbWay();
+            sanctumEntrance = new SanctumEntrance();
             spawn = new Spawn(this, new MultipleAnd(orbWay, maze, arena ));
             begin(getWindow(), getFileSystem());
             verif = true;
