@@ -6,33 +6,27 @@ import ch.epfl.cs107.icoop.area.ICoopArea;
 import ch.epfl.cs107.icoop.area.maps.*;
 import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.play.areagame.AreaGame;
-import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Vector;
-import ch.epfl.cs107.play.signal.logic.And;
-import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.signal.logic.MultipleAnd;
-import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
 
 
-
+/**
+ * The main class for the ICoop game
+ */
 public class ICoop extends AreaGame implements DialogHandler {
 
-    private final String[] areas = {"Spawn", "OrbWay", "Maze", "Arena", "SanctumEntrance"};
     private ICoopPlayer playerFire;
     private ICoopPlayer playerWater;
-    private int areaIndex;
     private CenterOfMass centerOfMass;
     public static float DEFAULT_SCALE_FACTOR = 20.f;
-    private Explosives explosives;
     private Dialog dialogActif= null;
-    private boolean verif = true;
-    private Door door;
+    private boolean verifDialogUpdate = true;
     private Arena arena = new Arena();
     private Maze maze = new Maze();
     private OrbWay orbWay = new OrbWay();
@@ -43,7 +37,6 @@ public class ICoop extends AreaGame implements DialogHandler {
     /**
      * Add all the ICoop areas
      */
-
     private void createAreas() {
         addArea(spawn);
         addArea(orbWay);
@@ -62,8 +55,7 @@ public class ICoop extends AreaGame implements DialogHandler {
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
             createAreas();
-            areaIndex = 0;
-            initArea(areas[areaIndex]);
+            initArea();
             centerOfMass = new CenterOfMass(playerFire, playerWater);
             centerOfMass.centerCamera(getCurrentArea());
             return true;
@@ -93,7 +85,7 @@ public class ICoop extends AreaGame implements DialogHandler {
             sanctumEntrance = new SanctumEntrance();
             spawn = new Spawn(this, new MultipleAnd(orbWay, maze, arena ));
             begin(getWindow(), getFileSystem());
-            verif = true;
+            verifDialogUpdate = true;
         }
         if(keyboard.get(KeyBindings.RESET_AREA).isPressed() || playerFire.getHealth().isOff() || playerWater.getHealth().isOff()) {
             getCurrentArea().begin(getWindow(), getFileSystem());
@@ -116,9 +108,9 @@ public class ICoop extends AreaGame implements DialogHandler {
         float cameraScaleFactor = (float) Math.max(DEFAULT_SCALE_FACTOR, DEFAULT_SCALE_FACTOR * 0.75 + distance / 2);
         setCameraScaleFactor(cameraScaleFactor);
 
-        if (verif || playerFire.getDialogueFin() || playerWater.getDialogueFin()) {
+        if (verifDialogUpdate || playerFire.getDialogueFin() || playerWater.getDialogueFin()) {
             super.update(deltaTime);
-            verif = false;
+            verifDialogUpdate = false;
             playerFire.clearDialogueFin();
             playerWater.clearDialogueFin();
         }
@@ -136,23 +128,17 @@ public class ICoop extends AreaGame implements DialogHandler {
                 super.update(deltaTime);
             }
         }
-
-
-
     }
 
-    @Override
-    public void end() {
-    }
+    /**
+     * Sets the active dialog
+     * @param dialog (Dialog): the dialog to display, Not null
+     */
     public void setActiveDialog(Dialog dialog) {
         dialogActif = dialog;
     }
 
-    /**
-     * sets the area named `areaKey` as current area in the game ICoop
-     * @param areaKey (String) title of an area
-     */
-    private void initArea(String areaKey) {
+    private void initArea() {
         ICoopArea area = (ICoopArea) setCurrentArea("Spawn", true);
         DiscreteCoordinates coordsFire = new DiscreteCoordinates(13, 6);
         DiscreteCoordinates coordsWater = new DiscreteCoordinates(14,6);
@@ -164,7 +150,6 @@ public class ICoop extends AreaGame implements DialogHandler {
 
     /**
      * switches from one area to the other
-     * the player is healed when moving to a new area
      */
     private void changeArea(Door door) {
         playerFire.leaveArea();
