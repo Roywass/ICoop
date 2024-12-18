@@ -32,11 +32,8 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
 
     private Logic logicDialog;
     private OrientedAnimation animationWalking;
-    private Animation sleepingAnimation;
-    private boolean isActivated = false;
     private Orientation orientation = Orientation.DOWN;
     private int timer = -1;
-    private RPGSprite [] sprites = new RPGSprite[MOVE_DURATION];
 
 
     public  PNJ(Area area, Orientation orientation, DiscreteCoordinates position) {
@@ -80,45 +77,6 @@ public class PNJ extends MovableAreaEntity implements Interactable, ICoopInterac
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
-    }
-
-    @Override
-    public void update(float deltaTime){
-        //if(!isDisplacementOccurs()){
-        //  moveRandom();
-        // }
-        //else{
-        //resetMotion();
-        //}
-
-        super.update(deltaTime);
-    }
-
-    private void moveRandom() {
-        double randomDouble = RandomGenerator.getInstance().nextDouble();
-
-        if (randomDouble <= 0.4) {
-            int randomInt = RandomGenerator.getInstance().nextInt(4);
-
-            switch (randomInt) {
-                case 0:
-                    orientation = Orientation.UP;
-                    break;
-                case 1:
-                    orientation = Orientation.DOWN;
-                    break;
-                case 2:
-                    orientation = Orientation.LEFT;
-                    break;
-                case 3:
-                    orientation = Orientation.RIGHT;
-                    break;
-            }
-        }
-        if (!isDisplacementOccurs()) {
-            orientate(orientation);
-            move(MOVE_DURATION);
-        }
     }
 
     @Override
