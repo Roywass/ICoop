@@ -72,7 +72,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
     private int timerDialog = -1;
     private boolean verifDialogueFinale = false;
-    private final CoinsDisplay coinsDisplay = new CoinsDisplay(300);
+    private final CoinsDisplay coinsDisplay = new CoinsDisplay(100);
     private final WoodDisplay woodDisplay = new WoodDisplay(0);
     private boolean pnjInteraction = false;
     private boolean archer = false;
@@ -655,13 +655,12 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             if(state != StatePlayer.SWORD) {
                 pnjInteraction = false;
                 dialog.publish(pnj.getDialogue());
-                if (pnj.getTwoSteps() && coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300) {
+                if (pnj.getTwoSteps() && coinsDisplay.getTotalCoins() >= 300 && woodDisplay.getTotalWood() >= 250) {
                     dialog.publish(pnj.getDialogueEnd());
                 }
-
-                if(pnj.getEchange() && coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300 ){
-                    woodDisplay.setTotalWood(woodDisplay.getTotalWood() - 250);
-                    coinsDisplay.setTotalCoins(coinsDisplay.getTotalCoins() - 200);
+                if(pnj.getEchange() && coinsDisplay.getTotalCoins() >= 300 && woodDisplay.getTotalWood() >= 250 ){
+                    woodDisplay.decrease(250);
+                    coinsDisplay.decrease(300);
                     inventory.addPocketItem(ICoopItem.BOW, 1);
                     currentItem = ICoopItem.BOW;
                 }
