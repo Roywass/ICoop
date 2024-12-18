@@ -37,10 +37,10 @@ x
 
 **OrbWay** : Une aire dans laquelle les personnages doivent résoudre des énigmes liées à l'utilisation combinée des éléments Feu et Eau pour avancer, il est important de récupérer les deux orbes pour aller au bout du jeu.
 
-**Maze** : Un labyrinthe complexe avec des ennemis. Vous devez naviguer dans cet environnement tout en affrontant des créatures hostiles et en récupérant des objets nécessaires à votre progression (Les deux batons, indispensable pour la suite).
+**Maze** : Un labyrinthe complexe avec des ennemis. Vous devez naviguer dans cet environnement tout en affrontant des créatures hostiles et en récupérant des objets nécessaires à votre progression, tué un maximum d'ennemis (Les deux batons, indispensable pour la suite).
 
 **Arena** : Une zone dans laquelle les personnages seront piégés et devront s'échapper (casser les rocher à l'aide des batons pour récupérer les clés et ainsi faire apparaitre le portail).
 
-**Sanctum Entrance** : La zone finale où le boss vous attend. Pour le vaincre, il faudra avoir récolté suffisamment de ressources (bois et pieces) pour acheter un arc, indispensable pour vaincre le boss. Ainsi, vous pourrez retourner au Spawn à l'aide d'un portail.
+**Sanctum Entrance** : La zone finale où le boss vous attend. Pour le vaincre, il faudra avoir récolté suffisamment de ressources (bois et pieces) pour acheter un arc, indispensable pour vaincre le boss. Ainsi, vous pourrez retourner au Spawn à l'aide d'un portail. Il est vivement conseillé de parler deux fois au PNJ avec les deux personnages pour récupérer un arc.
 
 ***Fin***

@@ -659,8 +659,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                     dialog.publish(pnj.getDialogueEnd());
                 }
                 if(pnj.getEchange() && coinsDisplay.getTotalCoins() >= 300 && woodDisplay.getTotalWood() >= 250 ){
-                    woodDisplay.decrease(250);
-                    coinsDisplay.decrease(300);
+                    woodDisplay.decrease(125);
+                    coinsDisplay.decrease(150);
                     inventory.addPocketItem(ICoopItem.BOW, 1);
                     currentItem = ICoopItem.BOW;
                 }

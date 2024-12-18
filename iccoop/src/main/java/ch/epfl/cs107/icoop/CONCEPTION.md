@@ -19,7 +19,7 @@
     - Un système d'affichage permet de connaître le nombre de pièces dans l'inventaire.
 
 - *Collecte de bois* :
-    - Le bois peut être collecté en frappant les arbustes.
+    - Le bois peut être collecté en frappant les arbustes (il faut les taper deux fois à l'épée).
     - Un système d'affichage semblable à celui des pièces est mis en place.
 
 - *Ressources* :

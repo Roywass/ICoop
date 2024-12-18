@@ -52,13 +52,19 @@ public final class Spawn extends ICoopArea {
 
         otherCell3 = List.of();
         DiscreteCoordinates [] coords3 = {new DiscreteCoordinates(9,5), new DiscreteCoordinates(10,5)};
-        registerActor(new DoorDialog(this, Orientation.DOWN, new DiscreteCoordinates(6,11), "SanctumEntrance", Logic.TRUE, coords3, otherCell3, Logic.TRUE));
-
-        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(10,7), 10));
-        registerActor(new Coin(this, Orientation.DOWN, new DiscreteCoordinates(11,7), 1));
+        registerActor(new DoorDialog(this, Orientation.DOWN, new DiscreteCoordinates(6,11), "SanctumEntrance", Logic.TRUE, coords3, otherCell3, logic));
 
         registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(4,4), "Snow_christmass_tree3"));
         registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(5,4), "Snow_christmass_tree3"));
+        registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(18, 15), "Snow_christmass_tree3" ));
+        registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(18, 16), "Snow_christmass_tree3" ));
+        registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(16, 3), "Snow_christmass_tree3" ));
+        registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(15, 4), "Snow_christmass_tree3" ));
+        registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(18, 6), "Snow_christmass_tree3" ));
+
+
+
+
 
         registerActor(new PNJ(this, Orientation.DOWN, new DiscreteCoordinates(13,16), "pas_echange", "echange", false));
 
