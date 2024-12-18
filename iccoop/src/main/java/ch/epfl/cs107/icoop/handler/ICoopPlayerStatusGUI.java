@@ -17,6 +17,12 @@ public class ICoopPlayerStatusGUI implements Graphics {
     private final ICoopPlayer player;
     private final boolean flipped;
 
+    /**
+     * Constructor for the ICoopPlayerStatusGUI
+     *
+     * @param player  (ICoopPlayer) The player whose status is displayed, not null
+     * @param flipped (boolean) Whether the GUI is flipped
+     */
     public ICoopPlayerStatusGUI(ICoopPlayer player, boolean flipped) {
         this.player = player;
         this.flipped = flipped;

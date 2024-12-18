@@ -9,30 +9,33 @@ import ch.epfl.cs107.play.window.Canvas;
 
 public class WoodDisplay implements Graphics {
     private static int totalWood;
-    private Sprite background;
-    private Sprite[] digitsSprites = new Sprite[10];
+    private final Sprite background;
+    private final Sprite[] digitsSprites = new Sprite[10];
 
-    // Positions des chiffres dans la sprite sheet
-    private int[][] digitPositions = {
-            {16, 32}, // 0
-            {0, 0},   // 1
-            {16, 0},  // 2
-            {32, 0},  // 3
-            {48, 0},  // 4
-            {0, 16},  // 5
-            {16, 16}, // 6
-            {32, 16}, // 7
-            {48, 16}, // 8
-            {0, 32}   // 9
-    };
-
+    /**
+     * Constructs the WoodDisplay and initializes its sprites
+     *
+     * @param totalWood (int) the initial amount of wood to display
+     */
     public WoodDisplay(int totalWood) {
-        this.totalWood = totalWood;
+        WoodDisplay.totalWood = totalWood;
         // Fond
         background = new Sprite("icoop/woodDisplay", 4.7f, 4.7f, null);
 
-        // Chargement des chiffres
+
         for (int i = 0; i < 10; i++) {
+            int[][] digitPositions = {
+                    {16, 32}, // 0
+                    {0, 0},   // 1
+                    {16, 0},  // 2
+                    {32, 0},  // 3
+                    {48, 0},  // 4
+                    {0, 16},  // 5
+                    {16, 16}, // 6
+                    {32, 16}, // 7
+                    {48, 16}, // 8
+                    {0, 32}   // 9
+            };
             int x = digitPositions[i][0];
             int y = digitPositions[i][1];
             RegionOfInterest roi = new RegionOfInterest(x, y, 16, 16);
@@ -40,16 +43,10 @@ public class WoodDisplay implements Graphics {
         }
     }
 
-    public void update(float deltaTime) {
-        // Vous pouvez modifier totalCoins ici si nécessaire
-        // Par exemple : increase(1);
-    }
-
     @Override
     public void draw(Canvas canvas) {
         if (canvas == null) return;
 
-        // Calcul de la largeur et hauteur visibles
         float width = canvas.getTransform().getX().getX();
         float height = canvas.getTransform().getY().getY();
 
@@ -59,27 +56,25 @@ public class WoodDisplay implements Graphics {
         else
             width = height * ratio;
 
-        // Calcul de l'anchor (coin inférieur gauche de l'écran)
+        // Calculate the anchor
         Vector origin = canvas.getTransform().getOrigin();
         Vector anchor = origin.sub(new Vector(width / 2, height / 2));
 
-        // Limiter totalWood à 999
+        // Limits totalWood at 999
         int displayWood = Math.min(totalWood, 999);
         String numStr = String.format("%03d", displayWood);
 
-        // Position du background : on le place en haut à droite de l'écran.
-        float bgWidth = 4.0f; // largeur du fond
+        // Set position of the background sprite
+        float bgWidth = 4.0f;
         Vector bgPos = anchor.add(new Vector(width - bgWidth - 2.4f, height -3.48f));
         background.setRelativeTransform(Transform.I.translated(bgPos.x, bgPos.y));
         background.draw(canvas);
 
-        // Positions des chiffres à l'intérieur du background
-        // Positions des chiffres à l'intérieur du background
+        // Set positions of the digit sprites within the background
         float startX = bgPos.x + 2.05f;
         float startY = bgPos.y + 2.1f;
-        float offset = 0.65f; // Décalage positif pour aller vers la droite
+        float offset = 0.65f;
 
-// Afficher les chiffres dans l'ordre : centaines à gauche, unités à droite
         for (int i = 0; i < numStr.length(); i++) {
             int digit = Character.getNumericValue(numStr.charAt(i));
             Sprite digitSprite = digitsSprites[digit];
@@ -88,20 +83,39 @@ public class WoodDisplay implements Graphics {
         }
     }
 
+    /**
+     * Increases the total wood count by a specified amount
+     *
+     * @param amount (int) the amount to increase the wood total by
+     */
     public void increase(int amount) {
         totalWood += amount;
         totalWood = Math.min(totalWood, 999);
     }
-
+    /**
+     * Decreases the total wood count by a specified amount
+     *
+     * @param amount (int) the amount to decrease the wood total by
+     */
     public void decrease(int amount) {
         totalWood = Math.max(0, totalWood - amount);
     }
 
+    /**
+     * Gets the current total wood count
+     *
+     * @return (int) the total amount of wood collected
+     */
     public int getTotalWood() {
         return totalWood;
     }
 
+    /**
+     * Sets the total wood count to a specified value
+     *
+     * @param totalWood (int) the new total amount of wood
+     */
     public void setTotalWood(int totalWood) {
-        this.totalWood = totalWood;
+        WoodDisplay.totalWood = totalWood;
     }
 }

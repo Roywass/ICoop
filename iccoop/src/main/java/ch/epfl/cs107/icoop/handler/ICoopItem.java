@@ -1,9 +1,12 @@
 package ch.epfl.cs107.icoop.handler;
 
-import ch.epfl.cs107.icoop.actor.Explosives;
-import ch.epfl.cs107.play.areagame.handler.InventoryItem;
-import ch.epfl.cs107.play.engine.actor.Sprite;
 
+import ch.epfl.cs107.play.areagame.handler.InventoryItem;
+
+
+/**
+ * Enumeration representing the items in the ICoop game
+ */
 public enum ICoopItem implements InventoryItem {
     SWORD("épee", 0, "icoop/sword.icon"),
     FIREKEY("clé rouge", 0, "icoop/key_red"),
@@ -19,6 +22,13 @@ public enum ICoopItem implements InventoryItem {
     private final int poche;
     private final String spriteName;
 
+    /**
+     * Constructor for an ICoopItem
+     *
+     * @param nom (String) The display name of the item, not null
+     * @param poche (int) The ID of the pocket where the item is stored
+     * @param spriteName (String) The name of the sprite for the item, not null
+     */
     ICoopItem(String nom, int poche, String spriteName) {
         this.nom = nom;
         this.poche = poche;
@@ -32,6 +42,11 @@ public enum ICoopItem implements InventoryItem {
     public int getPocketId(){
         return poche;
     }
+    /**
+     * Gets the name of the sprite associated with the item
+     *
+     * @return (String) The sprite name
+     */
     public String getSpriteName(){
         return spriteName;
     }
