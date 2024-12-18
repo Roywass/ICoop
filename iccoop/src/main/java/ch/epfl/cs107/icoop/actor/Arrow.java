@@ -108,7 +108,7 @@ public class Arrow extends Projectile implements ICoopInteractionVisitor, Intera
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
-            if(!playerICoop.getIsImmune() && !playerICoop.getArcher()) {
+            if(playerICoop.getIsNotImmune() && !playerICoop.getArcher()) {
                 playerICoop.getHealth().decrease(1);
                 playerICoop.setIsImmune(true);
                 leaveArea();

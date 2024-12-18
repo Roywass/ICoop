@@ -142,6 +142,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
                 setIsDead(true);
             }
         }
+
         super.update(deltaTime);
     }
 

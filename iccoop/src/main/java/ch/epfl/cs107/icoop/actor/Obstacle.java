@@ -1,12 +1,9 @@
 package ch.epfl.cs107.icoop.actor;
 
-import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.AreaEntity;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
-import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.engine.actor.Actor;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
@@ -15,9 +12,19 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Represents an obstacle in the game
+ */
 public class Obstacle extends AreaEntity implements Interactable {
     private final Sprite sprite;
 
+    /**
+     * Default Obstacle Constructor
+     *
+     * @param area (Area): Owner area. Not null
+     * @param orientation (Orientation): Initial orientation of the entity in the Area. Not null
+     * @param position (DiscreteCoordinate): Initial position of the entity in the Area. Not null
+     */
     public Obstacle(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
         sprite = new Sprite("rock.2", 1.f, 1.f, this);

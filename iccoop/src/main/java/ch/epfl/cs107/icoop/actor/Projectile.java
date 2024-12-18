@@ -2,7 +2,6 @@ package ch.epfl.cs107.icoop.actor;
 
 import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
-import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -13,20 +12,35 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The Projectile class represents a projectile in the game that can move through the area.
+ */
 public class Projectile extends MovableAreaEntity implements ICoopInteractionVisitor, Unstoppable {
 
-    private double speed;
-    private int maxDist;
+    private final double speed;
     private int remainingDist;
-    private static int MOVE_DURATION = 20;
+    private final static int MOVE_DURATION = 20;
 
+    /**
+     * Creates a projectile
+     *
+     * @param area (Area) the area where the projectile is created
+     * @param orientation (Orientation) initial direction of the projectile
+     * @param position (DiscreteCoordinates) initial position of the projectile
+     * @param speed (double) speed of the projectile
+     * @param maxDist (int) maximum distance the projectile can travel
+     */
     public Projectile(Area area, Orientation orientation, DiscreteCoordinates position, double speed, int maxDist) {
         super(area, orientation, position);
         this.speed = speed;
-        this.maxDist = maxDist;
         remainingDist = maxDist;
     }
 
+    /**
+     * Updates the projectile's movement and checks if it has traveled its remaining distance.
+     *
+     * @param deltaTime (float): The time elapsed since the last update
+     */
 
     @Override
     public void update(float deltaTime) {
@@ -44,6 +58,9 @@ public class Projectile extends MovableAreaEntity implements ICoopInteractionVis
         super.update(deltaTime);
     }
 
+    /**
+     * unregister the porjectile from the area
+     */
     public void leaveArea() {
         getOwnerArea().unregisterActor(this);
     }

@@ -102,7 +102,7 @@ public class StaffProjectile extends Projectile implements ICoopInteractionVisit
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             playerICoop = player;
-            if(!playerICoop.getIsImmune() &&  playerICoop.canTakeDamages(damageType)) {
+            if(playerICoop.getIsNotImmune() &&  playerICoop.canTakeDamages(damageType)) {
                 leaveArea();
                 playerICoop.getHealth().decrease(1);
                 playerICoop.setIsImmune(true);

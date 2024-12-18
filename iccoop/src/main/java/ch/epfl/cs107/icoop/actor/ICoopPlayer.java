@@ -7,23 +7,14 @@ import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.areagame.handler.InventoryItem;
-import ch.epfl.cs107.play.engine.actor.Entity;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
-import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
-import ch.epfl.cs107.play.signal.logic.Logic;
-import ch.epfl.cs107.play.signal.logic.Or;
 import ch.epfl.cs107.play.window.Button;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
-import ch.epfl.cs107.icoop.actor.Explosives;
-
-import javax.swing.text.JTextComponent;
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -39,14 +30,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     private final static int SWORD_ANIMATION_DURATION = 2;
     private final static int STAFF_ANIMATION_DURATION = 2;
 
-    private final Sprite sprite;
-
-    private OrientedAnimation animation;
-    private OrientedAnimation currentAnimation;
+    private final OrientedAnimation currentAnimation;
     private OrientedAnimation swordAnimation;
     private OrientedAnimation staffAnimation;
 
-    private float hp;
     private KeyBindings.PlayerKeyBindings playerKeyBindings;
     private boolean useitem;
     private boolean switchitem;
@@ -55,28 +42,26 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     final Orientation[] orders = {DOWN, RIGHT , UP, Orientation.LEFT};
     private Door passedDoor;
     private boolean inDoor;
-    private ICoopPlayerIntercationHandler handler;
+    private final ICoopPlayerIntercationHandler handler;
     private Explosives bombActivated;
-    private boolean bombIsActivated;
-    private Health health;
+
+    private final Health health;
     private final static int MAX_LIFE = 20;
     private int timerImmune = -1;
     private DAMAGE_TYPE damageType;
-    private boolean drawIsImmune = false;
     private boolean isImmune = false;
-    private Orb orbInteraction;
-    private DialogHandler dialog;
+    private final DialogHandler dialog;
     private boolean orbCollected = false;
     private boolean onPressurePlate;
     private PressurePlate thePressurePlate;
-    private ICoopInventory inventory = new ICoopInventory("inventory");
+    private final ICoopInventory inventory = new ICoopInventory("inventory");
     private ICoopItem currentItem;
-    private List<ICoopItem> inventoryList = new ArrayList<ICoopItem>();
+    private final List<ICoopItem> inventoryList = new ArrayList<>();
     private int pocketNumber;
-    private ICoopPlayerStatusGUI playerGui;
+    private final ICoopPlayerStatusGUI playerGui;
     private boolean needFlip;
-    private Staff firestaff;
     private Staff waterstaff;
+    private Staff firestaff;
     private StatePlayer state = StatePlayer.IDLE;
     private int timerSword =-1;
     private int timerStaff =-1;
@@ -85,35 +70,32 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     final Orientation[] ordersStaff = {DOWN , UP, RIGHT , LEFT};
     final Vector anchorSword = new Vector(-.5f, 0);
     final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
-    private DoorDialog doorDialogICoop;
-    private boolean canPublish = true;
     private int timerDialog = -1;
     private boolean verifDialogueFinale = false;
-    private CoinsDisplay coinsDisplay = new CoinsDisplay(300);
-    private WoodDisplay woodDisplay = new WoodDisplay(0);
-    private PNJ pnjICoop;
+    private final CoinsDisplay coinsDisplay = new CoinsDisplay(300);
+    private final WoodDisplay woodDisplay = new WoodDisplay(0);
     private boolean pnjInteraction = false;
     private boolean archer = false;
 
 
-    public enum StatePlayer {
+    private enum StatePlayer {
         IDLE,
         SWORD,
         STAFF,
-        BOW;
-
-        StatePlayer(){}
+        BOW
     }
 
     private void setStatePlayer(StatePlayer state) {
         this.state = state;
     }
 
-    public StatePlayer getStatePlayer() {
+    private StatePlayer getStatePlayer() {
         return state;
     }
 
     /**
+     * Constructs an ICoopPlayer instance
+     *
      * @param owner (Area) area to which the player belong
      * @param orientation (Orientation) the initial orientation of the player
      * @param coordinates (DiscreteCoordinates) the initial position in the grid
@@ -124,12 +106,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         super(owner, orientation, coordinates);
         this.dialog = dialog;
         this.element = element;
-        this.hp = 10;
 
-        sprite = new Sprite(spriteName, 1.f, 1.f, this);
         currentAnimation = new OrientedAnimation(spriteName, 4, this , anchor , orders , 4, 1, 2, 16, 32, true);
-
-
 
         if(element == Element.FIRE) {
             swordAnimation =  new OrientedAnimation("icoop/player.sword", SWORD_ANIMATION_DURATION , this , anchorSword , ordersSword , 4, 2, 2, 32, 32);
@@ -162,7 +140,11 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     }
 
     /**
-     * @param deltaTime elapsed time since last update, in seconds, non-negative
+     * Updates the state of the player, including item usage, state transitions,
+     * and interaction with the environment. Handles cooldowns for
+     * actions and manages the player's movement and animations
+     *
+     * @param deltaTime (float) elapsed time since the last update, in seconds, non-negative
      */
     @Override
     public void update(float deltaTime) {
@@ -187,11 +169,11 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             switch (currentItem){
                 case EXPLOSIVES :
                     if(inventory.contains(ICoopItem.EXPLOSIVES)){
-                        if(getOwnerArea().canEnterAreaCells(new Explosives(getOwnerArea(), DOWN, this.getFieldOfViewCells().get(0)), getFieldOfViewCells())){
+                        if(getOwnerArea().canEnterAreaCells(new Explosives(getOwnerArea(), DOWN, this.getFieldOfViewCells().getFirst()), getFieldOfViewCells())){
                             inventory.removePocketItem(ICoopItem.EXPLOSIVES, 1);
-                            Explosives explosives = new Explosives(getOwnerArea(), DOWN, this.getFieldOfViewCells().get(0));
+                            Explosives explosives = new Explosives(getOwnerArea(), DOWN, this.getFieldOfViewCells().getFirst());
                             getOwnerArea().registerActor(explosives);
-                            bombIsActivated = true;
+
                             bombActivated = explosives;
                             bombActivated.isActivated();
                         }
@@ -256,7 +238,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             else{
                 resetMotion();
             }
-            canPublish = true;
         }
 
         if(timerImmune <= 0){
@@ -283,55 +264,57 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             thePressurePlate.activateWalls();
         }
         clearOnPressurePlate();
-
-        drawIsImmune = false;
         super.update(deltaTime);
     }
-
+    /**
+     *
+     * @return (boolean) true if the player is sending an arrow, false otherwise
+     */
     public boolean getArcher() {
         return archer;
     }
-
+    /**
+     *
+     * @return (ICoopItem) the item currently held by the player
+     */
     public ICoopItem getCurrentItem(){
         return currentItem;
     }
 
-    public void setTimerStaff(){
+    private void setTimerStaff(){
         timerStaff = STAFF_ANIMATION_DURATION * 5;
     }
 
-    public void setTimerBow(){
+    private void setTimerBow(){
         timerBow = STAFF_ANIMATION_DURATION * 5;
     }
 
-    public void setTimerSword(){
+    private void setTimerSword(){
         timerSword = SWORD_ANIMATION_DURATION * 5;
     }
 
-    public Element damageToElement(DAMAGE_TYPE damageType){
-        if(damageType == DAMAGE_TYPE.FIRE){
-            return Element.FIRE;
-        }
-        if(damageType == DAMAGE_TYPE.WATER){
-            return Element.WATER;
-        }
-        else{return null;}
-    }
-
+    /**
+     * Sets the immunity timer for the player
+     *
+     * @param timer (int) the value to set as the immunity timer
+     */
     public void setTimerImmune(int timer){
         timerImmune = timer;
     }
 
-    public boolean isInvulnerable(DAMAGE_TYPE damageType){
-
-        if(this.element.equals(damageToElement(damageType))){
-            return true;
-        }
-        return false;
+    /**
+     * Checks if the player is not immune
+     *
+     * @return (boolean) true if the player is not immune, false otherwise
+     */
+    public boolean getIsNotImmune(){
+        return !isImmune;
     }
-    public boolean getIsImmune(){
-        return isImmune;
-    }
+    /**
+     * Sets the immunity state for the player
+     *
+     * @param immune (boolean) the immunity state to set
+     */
     public void setIsImmune(boolean immune){
         isImmune = immune;
         if(immune){
@@ -339,7 +322,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         }
     }
 
-    public void resetSwordMotion(){
+    private void resetSwordMotion(){
         if(element.equals(Element.WATER)){
             swordAnimation =  new OrientedAnimation("icoop/player2.sword", SWORD_ANIMATION_DURATION , this , anchorSword , ordersSword , 4, 2, 2, 32, 32);
         }
@@ -349,7 +332,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
     }
 
-    public void resetStaffMotion(){
+    private void resetStaffMotion(){
         if(element.equals(Element.WATER)){
             staffAnimation = new OrientedAnimation("icoop/player2.staff_water" , STAFF_ANIMATION_DURATION , this , anchorStaff , ordersStaff , 4, 2, 2, 32, 32);
         }
@@ -361,13 +344,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
     @Override
     public boolean canTakeDamages(DAMAGE_TYPE damageType) {
-        if(damageToElement(damageType) == element){
-            return false;
-        }
-        return true;
+        return damageToElement(damageType) != element;
     }
 
-    public void switchItem(){
+    private void switchItem(){
         if(switchitem){
             pocketNumber +=1;
             if(pocketNumber >= inventoryList.size()){
@@ -381,6 +361,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     }
 
     /**
+     * Draws the player, animations, health bar, GUI, and resource displays
+     *
      * @param canvas target, not null
      */
     @Override
@@ -435,10 +417,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
     @Override
     public boolean wantsViewInteraction(){
-        if(timerSword > 0 || pnjInteraction){
-            return true;
-        }
-        return false;
+        return timerSword > 0 || pnjInteraction;
     }
 
     @Override
@@ -451,10 +430,21 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         ((ICoopInteractionVisitor) v ).interactWith(this, isCellInteraction);
     }
 
+    /**
+     * Determines if the specified orb can be collected
+     *
+     * @param orb (Orb) the orb to check
+     * @return (boolean) true if the orb's element matches the player's element, false otherwise
+     */
     public boolean canCollectItem(Orb orb){
         return orb.getElement().equals(element);
     }
 
+    /**
+     * Returns the health status of the player.
+     *
+     * @return (Health) the player's health
+     */
     public Health getHealth() {
         return health;
     }
@@ -472,11 +462,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 move(MOVE_DURATION);
             }
         }
-    }
-    public void forcedMove(Orientation orientation) {
-        orientate(orientation);
-        move(MOVE_DURATION);
-
     }
 
     /**
@@ -506,53 +491,55 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     public Element getElement(){ return this.element;}
 
     /**
-     * @return true if the hp level is <= 0
+     * Returns whether the player is currently in a door.
+     *
+     * @return (boolean) true if the player is in a door, false otherwise
      */
-    public boolean isWeak() {
-        return (hp <= 0.f);
-    }
+    public boolean getInDoor(){return inDoor;}
 
     /**
-     * Center the camera on the player
+     * Returns the door the player has passed through.
+     *
+     * @return (Door) the door the player passed, or null if no door was passed
      */
-    public void centerCamera() {
-        getOwnerArea().setViewCandidate(this);
-    }
-    public boolean getInDoor(){return inDoor;}
     public Door getPassedDoor(){return passedDoor;}
 
+    /**
+     * Clears the in-door status, setting it to false
+     */
     public void clearInDoor(){inDoor = false;}
+
+    /**
+     * Clears the reference to the passed door
+     */
     public void clearPassedDoor(){passedDoor = null;}
 
-    public boolean getbombIsActivated(){return bombIsActivated;}
-    public Explosives getBombActivated(){return bombActivated;}
+    /**
+     * Checks if the orb has not been collected by the player.
+     *
+     * @return (boolean) true if the orb has not been collected, false otherwise
+     */
+    public boolean getOrbNotCollected(){return !orbCollected;}
 
-    public void clearBombIsActivated(){bombIsActivated = false;}
-    public void clearBombActivated(){bombActivated = null;}
-
-    public boolean getOrbCollected(){return orbCollected;}
-
-    public PressurePlate getPressurePlate(){
-        return thePressurePlate;
-    }
-    public boolean getOnPressurePlate(){
-        return onPressurePlate;
-    }
+    /**
+     * Clears the on-pressure-plate status of the player, setting it to false
+     */
     public void clearOnPressurePlate(){
         onPressurePlate = false;
     }
-    public void clearPressurePlate(){
-        thePressurePlate = null;
-    }
-    public boolean getCanPublish(){
-        return canPublish;
-    }
-    public void setCanPublish(boolean canPublish) {
-        this.canPublish = canPublish;
-    }
+
+    /**
+     * Returns whether the final dialogue verification is completed
+     *
+     * @return (boolean) true if the final dialogue verification is completed, false otherwise
+     */
     public boolean getDialogueFin(){
         return verifDialogueFinale;
     }
+
+    /**
+     * Clears the final dialogue verification status, setting it to false
+     */
     public void clearDialogueFin(){
         verifDialogueFinale = false;
     }
@@ -576,7 +563,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 inventory.addPocketItem(ICoopItem.EXPLOSIVES, 1);
             }
             if (useitem && getStatePlayer() == StatePlayer.SWORD) {
-                bombIsActivated = true;
                 bombActivated.isActivated();
             }
         }
@@ -609,6 +595,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             if (staff.getElement().equals(element)) {
                 staff.leaveArea();
                 if (staff.getElement().equals(Element.FIRE)) {
+                    firestaff = staff;
                     inventory.addPocketItem(ICoopItem.FIRESTAFF, 1);
                     staff.setLogicTrue();
                 } else if (staff.getElement().equals(Element.WATER)) {
@@ -645,7 +632,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(DoorDialog doorDialog, boolean isCellInteraction) {
-            doorDialogICoop = doorDialog;
+
             if(timerDialog <= 0){
                 dialog.publish(doorDialog.getDialogue());
                 timerDialog = 60;
@@ -666,14 +653,13 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         @Override
         public void interactWith(PNJ pnj, boolean isCellInteraction) {
             if(state != StatePlayer.SWORD) {
-                pnjICoop = pnj;
                 pnjInteraction = false;
                 dialog.publish(pnj.getDialogue());
-                if (pnjICoop.getTwoSteps() && coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300) {
+                if (pnj.getTwoSteps() && coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300) {
                     dialog.publish(pnj.getDialogueEnd());
                 }
 
-                if(pnjICoop.getChanger() && coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300 ){
+                if(pnj.getEchange() && coinsDisplay.getTotalCoins() >= 200 && woodDisplay.getTotalWood() >= 300 ){
                     woodDisplay.setTotalWood(woodDisplay.getTotalWood() - 250);
                     coinsDisplay.setTotalCoins(coinsDisplay.getTotalCoins() - 200);
                     inventory.addPocketItem(ICoopItem.BOW, 1);

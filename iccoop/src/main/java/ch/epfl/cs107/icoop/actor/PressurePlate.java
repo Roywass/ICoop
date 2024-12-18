@@ -13,10 +13,21 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The PressurePlate class represents a pressure plate, It activates or deactivates its logic
+ */
 public class PressurePlate extends AreaEntity implements ICoopInteractionVisitor, Logic {
-    private RPGSprite sprite;
+    private final RPGSprite sprite;
     private Logic logic;
 
+
+    /**
+     * Constructors of a PressurePlate
+     *
+     *@param area (Area) The area in which the PressurePlate is located
+     * @param orientation (Orientation) The orientation of the PressurePlate
+     * @param position (DiscreteCoordinates) The position of the PressurePlate in the area
+     */
     public PressurePlate(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
         sprite = new RPGSprite("GroundPlateOff",1.f, 1.f, this);
@@ -52,12 +63,23 @@ public class PressurePlate extends AreaEntity implements ICoopInteractionVisitor
         sprite.draw(canvas);
     }
 
+    /**
+     * Deactivates the walls associated with the PressurePlate, setting its logic to false
+     */
     public void desactivateWalls() {
         this.logic = Logic.FALSE;
     }
+    /**
+     * Activates the walls associated with the PressurePlate, setting its logic to true
+     */
     public void activateWalls() {
         this.logic = Logic.TRUE;
     }
+    /**
+     * Returns the current logic state of the PressurePlate
+     *
+     * @return (Logic) the logic of the PressurePlate (TRUE or FALSE)
+     */
     public Logic getLogic() {
         return logic;
     }
