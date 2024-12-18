@@ -87,7 +87,6 @@ public final class Maze extends ICoopArea{
         registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(12,29)));
         registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(12,27)));
         registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(12,25)));
-        registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(10,34)));
         registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(10,32)));
         registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(10,30)));
         registerActor(new HellSkull(this, Orientation.RIGHT, new DiscreteCoordinates(10,28)));

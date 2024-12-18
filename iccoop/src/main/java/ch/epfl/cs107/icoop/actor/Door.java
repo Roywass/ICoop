@@ -15,11 +15,20 @@ import java.util.List;
  * A Door is a door for the ICoop game.
  */
 public class Door extends AreaEntity implements ICoopInteractionVisitor {
-    private DiscreteCoordinates[] coordinates;
+    private final DiscreteCoordinates[] coordinates;
     protected Logic signal;
-    private List<DiscreteCoordinates> otherCell;
-    private String destination;
+    private final List<DiscreteCoordinates> otherCell;
+    private final String destination;
 
+    /**
+     * @param area (Area) area to which the door belongs
+     * @param orientation (Orientation) the initial orientation of the door
+     * @param cellPrincipale (DiscreteCoordinates) the main position in the grid
+     * @param destination (String) areaKey where the door sends
+     * @param signal (Logic) if the door is activated
+     * @param coordinates (DiscreteCoordinates[]) The positions of players upon arrival
+     * @param otherCell (List<DiscreteCoordinates>) Additional cells occupied by the door
+     */
     public Door( Area area, Orientation orientation, DiscreteCoordinates cellPrincipale, String destination, Logic signal, DiscreteCoordinates [] coordinates, List<DiscreteCoordinates> otherCell ) {
         super(area, orientation, cellPrincipale);
         this.coordinates = coordinates;
@@ -27,6 +36,12 @@ public class Door extends AreaEntity implements ICoopInteractionVisitor {
         this.destination = destination;
         this.otherCell = otherCell;
     }
+
+
+    /**
+     * @return (DiscreteCoordinates[]): An array of discrete coordinates
+     * representing the destination positions for players.
+     */
     public DiscreteCoordinates[] getCoordinates() {return coordinates;}
 
     @Override
@@ -36,6 +51,10 @@ public class Door extends AreaEntity implements ICoopInteractionVisitor {
         return allCells;
     }
 
+
+    /**
+     * @return (String): The areaKey to which this door leads
+     */
     public String getDestination() {
         return this.destination;
     }

@@ -11,9 +11,20 @@ import ch.epfl.cs107.play.window.Canvas;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Represents a Heart collectible in the ICoop game.
+ */
 public class Heart extends ICoopCollectable implements ICoopInteractionVisitor {
-    private Animation animation;
+    private final Animation animation;
     private final static int ANIMATION_DURATION = 24;
+
+    /**
+     * Constructor for the Heart object.
+     *
+     * @param area (Area) The area where the heart is placed
+     * @param orientation (Orientation) The orientation of the heart
+     * @param position (DiscreteCoordinates) The position of the heart in the area
+     */
     public Heart(Area area, Orientation orientation, DiscreteCoordinates position) {
         super(area, orientation, position);
         animation = new Animation("icoop/heart", 4, 1, 1, this , 16, 16,
