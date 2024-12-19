@@ -1,3 +1,6 @@
 <strings id="welcome">
-    <string name="game_name">Bravo mon grand !</string>>
+    <string name="game_name">Félicitations, héros ! Tu as vaincu Kcolrog le Beau.</string>>
+    <string name="game_name">Grâce à toi, la forêt est sauvée, et la paix est rétablie.</string>>
+    <string name="game_name">Bravo pour ton courage et ta détermination.</string>>
+    <string name="game_name">À bientôt pour une prochaine aventure !</string>>
 </strings>

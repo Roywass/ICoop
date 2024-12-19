@@ -261,10 +261,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
             staffAnimation.update(deltaTime);
         }
 
-        if(kcolrogICoop != null && kcolrogICoop.getHealth().isOff()){
-            dialog.publish(new Dialog("finish"));
-        }
-
 
         if(!onPressurePlate && thePressurePlate != null){
             thePressurePlate.activateWalls();
