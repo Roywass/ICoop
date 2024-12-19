@@ -73,8 +73,8 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
     private int timerDialog = -1;
     private boolean verifDialogueFinale = false;
-    private final CoinsDisplay coinsDisplay = new CoinsDisplay(100);
-    private final WoodDisplay woodDisplay = new WoodDisplay(0);
+    private final CoinsDisplay coinsDisplay = new CoinsDisplay(150);
+    private final WoodDisplay woodDisplay = new WoodDisplay(50);
     private boolean pnjInteraction = false;
     private boolean archer = false;
 

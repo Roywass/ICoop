@@ -60,7 +60,6 @@ public class BossProjectile extends  Projectile implements ICoopInteractionVisit
 
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
-            System.out.println("aaaaa");
             if(player.getIsNotImmune()) {
                 player.getHealth().decrease(5);
                 player.setIsImmune(true);

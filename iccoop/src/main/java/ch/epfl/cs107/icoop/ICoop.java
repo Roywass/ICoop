@@ -15,6 +15,10 @@ import ch.epfl.cs107.play.signal.logic.MultipleAnd;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
 
+import javax.sound.sampled.*;
+import java.io.File;
+import java.io.IOException;
+
 
 /**
  * The main class for the ICoop game
@@ -181,5 +185,40 @@ public class ICoop extends AreaGame implements DialogHandler {
     @Override
     public String getTitle() {
         return "ICoop";
+    }
+
+    /**
+     * Plays background music in a continuous loop
+     * Exceptions handled
+     * - {@link UnsupportedAudioFileException}: Triggered if the audio format is unsupported
+     * - {@link IOException}: Triggered if the file is not found or cannot be read
+     * - {@link LineUnavailableException}: Triggered if the audio line cannot be accessed
+     */
+    public static void jouerMusiqueDeFond() {
+        try {
+
+            File audioFile = new File("iccoop\\src\\main\\resources\\background_sound.wav");
+            if (!audioFile.exists()) {
+                throw new IOException("Fichier audio introuvable : " + audioFile.getPath());
+            }
+
+
+            AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(audioFile);
+            Clip clip = AudioSystem.getClip();
+            clip.open(audioInputStream);
+
+            // Put the music in loop
+            clip.loop(Clip.LOOP_CONTINUOUSLY);
+        } catch (UnsupportedAudioFileException e) {
+
+            // If the file format is not supported
+            System.out.println("Le fichier audio n'est pas au format supporté (priorisé format wav)");
+        } catch (IOException e) {
+
+            // If the file can't be read
+            System.out.println("Impossible de lire le fichier audio");
+        } catch (LineUnavailableException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

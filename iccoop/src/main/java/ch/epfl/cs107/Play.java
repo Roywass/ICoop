@@ -34,6 +34,9 @@ public class Play {
 		final Window window = new SwingWindow(game.getTitle(), fileSystem, WINDOW_WIDTH, WINDOW_HEIGHT);
 		window.registerFonts(ResourcePath.FONTS);
 
+		// Play the Music
+		ICoop.jouerMusiqueDeFond();
+
 		try {
 			if (game.begin(window, fileSystem)) {
 				// Use system clock to keep track of time progression
