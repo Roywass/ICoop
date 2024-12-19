@@ -7,6 +7,7 @@ import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
@@ -72,11 +73,11 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
     private int timerDialog = -1;
     private boolean verifDialogueFinale = false;
-    private final CoinsDisplay coinsDisplay = new CoinsDisplay(100);
-    private final WoodDisplay woodDisplay = new WoodDisplay(0);
+    private final CoinsDisplay coinsDisplay = new CoinsDisplay(300);
+    private final WoodDisplay woodDisplay = new WoodDisplay(300);
     private boolean pnjInteraction = false;
     private boolean archer = false;
-
+    private Kcolrog kcolrogICoop;
 
     private enum StatePlayer {
         IDLE,
@@ -215,7 +216,7 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                     if(inventory.contains(ICoopItem.BOW) && timerBow <= 0){
                         setStatePlayer(StatePlayer.BOW);
                         damageType = DAMAGE_TYPE.PHYSICAL;
-                        Arrow arrow = new Arrow(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates().jump(getOrientation().toVector()), 10, 7);
+                        Arrow arrow = new Arrow(getOwnerArea(), getOrientation(), getCurrentMainCellCoordinates().jump(getOrientation().toVector()), 10, 6);
                         getOwnerArea().registerActor(arrow);
                         archer = true;
                         setTimerBow();
@@ -254,9 +255,14 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         else if (timerBow <= 0 && damageType == DAMAGE_TYPE.PHYSICAL && archer) {
             setStatePlayer(StatePlayer.IDLE);
             damageType = null;
+            archer = false;
         } else{
             swordAnimation.update(deltaTime);
             staffAnimation.update(deltaTime);
+        }
+
+        if(kcolrogICoop != null && kcolrogICoop.getHealth().isOff()){
+            dialog.publish(new Dialog("finish"));
         }
 
 
@@ -683,8 +689,9 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(Kcolrog kcolrog, boolean isCellInteraction) {
-                kcolrog.getHealth().decrease(1);
-            }
+            kcolrogICoop = kcolrog;
+            kcolrog.getHealth().decrease(1);
         }
+    }
 
 }

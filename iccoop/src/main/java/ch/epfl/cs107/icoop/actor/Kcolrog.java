@@ -1,10 +1,12 @@
 package ch.epfl.cs107.icoop.actor;
 
+import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
@@ -40,7 +42,6 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
     private DiscreteCoordinates position2;
     private DiscreteCoordinates position3;
     private DiscreteCoordinates position4;
-
 
     public Kcolrog(Area area, Orientation orientation, DiscreteCoordinates position, int MAX_LIFE) {
         super(area, orientation, position, MAX_LIFE);
@@ -105,7 +106,7 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
 
     private void bossProjectile(DiscreteCoordinates position) {
 
-        BossProjectile bossProjectile = new BossProjectile(getOwnerArea(), Orientation.DOWN , position, 6, 6);
+        BossProjectile bossProjectile = new BossProjectile(getOwnerArea(), Orientation.DOWN , position, 6, 8);
 
         getOwnerArea().registerActor(bossProjectile);
     }
