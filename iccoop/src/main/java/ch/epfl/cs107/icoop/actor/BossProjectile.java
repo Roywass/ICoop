@@ -21,7 +21,7 @@ public class BossProjectile extends  Projectile implements ICoopInteractionVisit
         super(area, orientation, position, speed, maxDist);
         this.handler = new BossProjectileIntercationHandler();
 
-        animation = new Animation("rock.2", 7, 1, 1, this , 16, 16, 4, true);
+        animation = new Animation("satball", 7, 1, 1, this , 16, 16, 4, true);
     }
 
     @Override
@@ -40,7 +40,7 @@ public class BossProjectile extends  Projectile implements ICoopInteractionVisit
     public void interactWith(Interactable other, boolean isCellInteraction) {
         other.acceptInteraction(handler, isCellInteraction);
     }
-    
+
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
@@ -62,7 +62,7 @@ public class BossProjectile extends  Projectile implements ICoopInteractionVisit
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
             System.out.println("aaaaa");
             if(player.getIsNotImmune()) {
-                player.getHealth().decrease(3);
+                player.getHealth().decrease(5);
                 player.setIsImmune(true);
                 leaveArea();
             }

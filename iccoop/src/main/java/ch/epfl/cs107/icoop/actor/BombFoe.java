@@ -8,6 +8,7 @@ import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.math.random.RandomGenerator;
 import ch.epfl.cs107.play.window.Canvas;
@@ -50,6 +51,7 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
     private final BombFoeIntercationHandler handler;
     private int timer = 0;
 
+
     /**
      * Creates a BombFoe instance
      *
@@ -57,10 +59,12 @@ public class BombFoe extends Foe implements ICoopInteractionVisitor, Interactor,
      * @param orientation (Orientation) The initial orientation of the BombFoe
      * @param position (DiscreteCoordinates) The position of the BombFoe
      */
-    public BombFoe(Area area, Orientation orientation, DiscreteCoordinates position){
-        super(area, orientation, position);
+    public BombFoe(Area area, Orientation orientation, DiscreteCoordinates position, int MAX_LIFE){
+        super(area, orientation, position, MAX_LIFE);
 
         this.handler = new BombFoeIntercationHandler();
+        dropCoin = true;
+
 
         final Vector anchor = new Vector(-0.5f, 0);
         final Orientation[] orders = {DOWN , RIGHT , UP, LEFT};

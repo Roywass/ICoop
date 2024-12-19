@@ -17,13 +17,13 @@ import java.util.List;
 abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor {
 
     private final Health health;
-    private final static int MAX_LIFE = 4;
     protected Animation animationDead;
     private final static int ANIMATION_DURATION = 12;
     protected int timerImmune = -1;
     protected boolean isImmune = false;
     protected int deadTimer = -1;
     protected boolean isDead = false;
+    protected boolean dropCoin;
 
 
     /**
@@ -33,12 +33,12 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
      * @param orientation (Orientation) the initial orientation of the foe
      * @param position (DiscreteCoordinates) the position of the foe in the grid
      */
-    public Foe(Area area, Orientation orientation, DiscreteCoordinates position) {
+    public Foe(Area area, Orientation orientation, DiscreteCoordinates position, int  MAX_LIFE) {
         super(area, orientation, position);
 
         animationDead = new Animation("icoop/vanish", 7, 2, 2, this, 32, 32, new Vector(-0.5f, 0f), ANIMATION_DURATION / 5, false);
 
-        health = new Health(this , Transform.I.translated(0, 1.75f), MAX_LIFE , false);
+        health = new Health(this , Transform.I.translated(0.5f, 2.4f), MAX_LIFE , false);
     }
 
     @Override
@@ -55,8 +55,9 @@ abstract class Foe extends MovableAreaEntity implements ICoopInteractionVisitor 
         }
         if(deadTimer <= 0 && isDead){
             leaveArea();
-            getOwnerArea().registerActor(new Coin(getOwnerArea(), Orientation.DOWN, getCurrentMainCellCoordinates(), 25));
-
+            if(dropCoin){
+                getOwnerArea().registerActor(new Coin(getOwnerArea(), Orientation.DOWN, getCurrentMainCellCoordinates(), 25));
+            }
         }
 
 

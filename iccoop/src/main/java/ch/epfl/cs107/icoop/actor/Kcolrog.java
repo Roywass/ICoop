@@ -8,8 +8,10 @@ import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.math.random.RandomGenerator;
+import ch.epfl.cs107.play.signal.logic.Logic;
 import ch.epfl.cs107.play.window.Canvas;
 
 import java.util.ArrayList;
@@ -20,26 +22,31 @@ import static ch.epfl.cs107.play.math.Orientation.*;
 import static ch.epfl.cs107.play.math.Orientation.LEFT;
 import static java.util.Collections.singletonList;
 
-public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor, DamageType {
+public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor, DamageType, Logic {
     private OrientedAnimation currentAnimation;
     private OrientedAnimation animationAttack;
     private OrientedAnimation animation;
     private int timer;
-    private static final float FIRE_MIN = 2f;
-    private static final float FIRE_MAX = 5f;
-    private float nextFireTime = 0.0f;
+    private static final float FIRE_MIN = 0.5f;
+    private static final float FIRE_MAX = 1.5f;
+    private float nextFireTime1 = 0.0f;
+    private float nextFireTime2 = 0.0f;
     private final static int ANIMATION_DURATION = 12;
     private ICoopPlayer playerICoop;
     private boolean inFieldOfView = false;
     private KcolrogIntercationHandler handler;
     private List<DiscreteCoordinates> othercell;
+    private DiscreteCoordinates position1;
+    private DiscreteCoordinates position2;
+    private DiscreteCoordinates position3;
+    private DiscreteCoordinates position4;
 
 
-    public Kcolrog(Area area, Orientation orientation, DiscreteCoordinates position) {
-        super(area, orientation, position);
-        this.othercell = othercell;
+    public Kcolrog(Area area, Orientation orientation, DiscreteCoordinates position, int MAX_LIFE) {
+        super(area, orientation, position, MAX_LIFE);
 
         this.handler = new KcolrogIntercationHandler();
+        dropCoin = false;
 
         final Vector anchor = new Vector(0.0f, 0);
         final Orientation[] orders = {DOWN , RIGHT , UP, LEFT};
@@ -49,24 +56,42 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
         currentAnimation = new OrientedAnimation("icoop/darkLord", ANIMATION_DURATION/2, this , anchor , orders , 3, 2, 2, 32, 32, true);
         animationAttack = new OrientedAnimation("icoop/darkLord.spell", ANIMATION_DURATION/2, this , anchor , orders , 3, 2, 2, 32, 32, true);
         animation = animationAttack;
+
+        position1 = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
+        position2 = position1.jump(Orientation.RIGHT.toVector());
+        position3 = position1.jump(LEFT.toVector());
+        position4 = position2.jump(RIGHT.toVector());
     }
 
     @Override
     public void update(float deltaTim){
         timer -= deltaTim;
-        nextFireTime -= deltaTim;
+        nextFireTime1 -= deltaTim;
+        nextFireTime2 -= deltaTim;
 
         if(inFieldOfView){
             animation = animationAttack;
+
+            if (nextFireTime1 <= 0 && getHealth().isOn()) {
+                bossProjectile(position1);
+                bossProjectile(position4);
+                nextFireTime1 = RandomGenerator.getInstance().nextFloat(FIRE_MIN, FIRE_MAX);
+            }
+            if (nextFireTime2 <= 0 && getHealth().isOn()) {
+                bossProjectile(position2);
+                bossProjectile(position3);
+                nextFireTime2 = RandomGenerator.getInstance().nextFloat(FIRE_MIN, FIRE_MAX);
+            }
+
             inFieldOfView = false;
         } else {
             animation = currentAnimation;
         }
 
-        if (nextFireTime <= 0 && getHealth().isOn()) {
-            fire();
-            nextFireTime = RandomGenerator.getInstance().nextFloat(FIRE_MIN, FIRE_MAX);
+        if(getHealth().isOff()){
+            leaveArea();
         }
+
         animation.update(deltaTim);
         super.update(deltaTim);
     }
@@ -74,13 +99,13 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
     @Override
     public void draw (Canvas canvas){
         animation.draw(canvas);
+        getHealth().draw(canvas);
         super.draw(canvas);
     }
 
-    private void fire() {
-        DiscreteCoordinates position = getCurrentMainCellCoordinates().jump(getOrientation().toVector());
+    private void bossProjectile(DiscreteCoordinates position) {
 
-        BossProjectile bossProjectile = new BossProjectile(getOwnerArea(), Orientation.DOWN , position, 6, 7);
+        BossProjectile bossProjectile = new BossProjectile(getOwnerArea(), Orientation.DOWN , position, 6, 6);
 
         getOwnerArea().registerActor(bossProjectile);
     }
@@ -106,7 +131,7 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
 
     @Override
     public boolean canTakeDamages(DAMAGE_TYPE damageType) {
-        return false;
+        return true;
     }
 
     @Override
@@ -131,7 +156,7 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
 
     @Override
     public boolean wantsCellInteraction() {
-        return false;
+        return true;
     }
 
     @Override
@@ -141,6 +166,16 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
         return Collections.singletonList(getCurrentMainCellCoordinates());
+    }
+
+    @Override
+    public boolean isOn() {
+        return false;
+    }
+
+    @Override
+    public boolean isOff() {
+        return false;
     }
 
 

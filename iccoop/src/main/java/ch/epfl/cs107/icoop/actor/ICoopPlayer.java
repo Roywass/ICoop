@@ -680,5 +680,11 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
                 woodDisplay.increase(branch.getAmount());
             }
         }
-    }
+
+        @Override
+        public void interactWith(Kcolrog kcolrog, boolean isCellInteraction) {
+                kcolrog.getHealth().decrease(1);
+            }
+        }
+
 }

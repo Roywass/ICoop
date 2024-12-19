@@ -139,5 +139,11 @@ public class Arrow extends Projectile implements ICoopInteractionVisitor, Intera
                 hellSkull.setIsImmune(true);
             }
         }
+
+        @Override
+        public void interactWith(Kcolrog kcolrog, boolean isCellInteraction) {
+                kcolrog.getHealth().decrease(3);
+                kcolrog.setIsImmune(true);
+        }
     }
 }

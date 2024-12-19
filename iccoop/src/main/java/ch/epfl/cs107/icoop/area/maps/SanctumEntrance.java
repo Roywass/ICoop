@@ -28,12 +28,12 @@ public class SanctumEntrance extends ICoopArea {
 
         registerActor(new Background(this));
 
+        Kcolrog kcolrog = new Kcolrog(this, Orientation.UP, new DiscreteCoordinates(9, 14), 10);
+        registerActor(kcolrog);
+
         List<DiscreteCoordinates> otherCell = List.of();
-        DiscreteCoordinates [] coords = {new DiscreteCoordinates(5,10), new DiscreteCoordinates(7,10)};
-        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(10,14), "Spawn", Logic.FALSE, coords, otherCell));
-
-        registerActor(new Kcolrog(this, Orientation.UP, new DiscreteCoordinates(9, 14)));
-
+        DiscreteCoordinates [] coords = {new DiscreteCoordinates(5,10), new DiscreteCoordinates(7,100)};
+        registerActor(new Teleporter(this, Orientation.DOWN, new DiscreteCoordinates(9,14), "Spawn", kcolrog, coords, otherCell));
 
         registerActor(new PNJ(this, Orientation.RIGHT, new DiscreteCoordinates(6,6), "sanctum_pas_echange", "sanctum_echange",true));
 

@@ -8,6 +8,7 @@ import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.math.random.RandomGenerator;
 import ch.epfl.cs107.play.window.Canvas;
@@ -34,9 +35,11 @@ public class HellSkull extends Foe implements ICoopInteractionVisitor, Interacto
      * @param orientation (Orientation): The orientation of the HellSkull
      * @param position (DiscreteCoordinates): The position of the HellSkull in the area
      */
-    public HellSkull(Area area, Orientation orientation, DiscreteCoordinates position) {
-        super(area, orientation, position);
+    public HellSkull(Area area, Orientation orientation, DiscreteCoordinates position, int MAX_LIFE) {
+        super(area, orientation, position, MAX_LIFE);
         this.handler = new HellSkullIntercationHandler();
+        dropCoin = true;
+
         Orientation[] orders = new Orientation []{ Orientation.UP, Orientation.LEFT , Orientation.DOWN , Orientation.RIGHT};
         orientedAnimation = new OrientedAnimation("icoop/flameskull", ANIMATION_DURATION/3, this , new Vector(-0.5f, -0.5f), orders , 3, 2, 2, 32, 32, true);
     }
