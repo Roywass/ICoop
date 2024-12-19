@@ -197,7 +197,7 @@ public class ICoop extends AreaGame implements DialogHandler {
     public static void jouerMusiqueDeFond() {
         try {
 
-            File audioFile = new File("iccoop\\src\\main\\resources\\background_sound.wav");
+            File audioFile = new File("iccoop/src/main/resources/background_sound.wav");
             if (!audioFile.exists()) {
                 throw new IOException("Fichier audio introuvable : " + audioFile.getPath());
             }
