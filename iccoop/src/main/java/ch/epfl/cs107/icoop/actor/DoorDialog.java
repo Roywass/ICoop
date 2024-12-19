@@ -46,6 +46,10 @@ public class DoorDialog extends Door implements ICoopInteractionVisitor {
         }
     }
 
+    public Dialog getDialogueSanctum() {
+        return new Dialog("finish");
+    }
+
     @Override
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICoopInteractionVisitor) v).interactWith(this, isCellInteraction);
@@ -58,5 +62,10 @@ public class DoorDialog extends Door implements ICoopInteractionVisitor {
      */
     public Logic getLogicDialog() {
         return logicDialog;
+    }
+
+    @Override
+    public Area getOwnerArea() {
+        return super.getOwnerArea();
     }
 }

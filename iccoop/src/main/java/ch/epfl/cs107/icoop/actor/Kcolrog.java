@@ -1,16 +1,13 @@
 package ch.epfl.cs107.icoop.actor;
 
-import ch.epfl.cs107.icoop.handler.DialogHandler;
 import ch.epfl.cs107.icoop.handler.ICoopInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
-import ch.epfl.cs107.play.math.Transform;
 import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.math.random.RandomGenerator;
 import ch.epfl.cs107.play.signal.logic.Logic;
@@ -22,27 +19,33 @@ import java.util.List;
 
 import static ch.epfl.cs107.play.math.Orientation.*;
 import static ch.epfl.cs107.play.math.Orientation.LEFT;
-import static java.util.Collections.singletonList;
 
+/**
+ * Represents Kcolrog, th boss of the Game
+ */
 public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor, DamageType, Logic {
-    private OrientedAnimation currentAnimation;
-    private OrientedAnimation animationAttack;
+    private final OrientedAnimation currentAnimation;
+    private final OrientedAnimation animationAttack;
     private OrientedAnimation animation;
-    private int timer;
     private static final float FIRE_MIN = 0.5f;
     private static final float FIRE_MAX = 1.5f;
     private float nextFireTime1 = 0.0f;
     private float nextFireTime2 = 0.0f;
     private final static int ANIMATION_DURATION = 12;
-    private ICoopPlayer playerICoop;
     private boolean inFieldOfView = false;
-    private KcolrogIntercationHandler handler;
-    private List<DiscreteCoordinates> othercell;
-    private DiscreteCoordinates position1;
-    private DiscreteCoordinates position2;
-    private DiscreteCoordinates position3;
-    private DiscreteCoordinates position4;
+    private final KcolrogIntercationHandler handler;
+    private final DiscreteCoordinates position1;
+    private final DiscreteCoordinates position2;
+    private final DiscreteCoordinates position3;
+    private final DiscreteCoordinates position4;
 
+
+    /**
+     * @param area (Area) area to which Kcorlog belongs
+     * @param orientation (Orientation) the initial orientation of Kcorlog
+     * @param position (DiscreteCoordinates) the postition of Kcorlog
+     * @param MAX_LIFE (int) the maximum health of Kcorlog
+     */
     public Kcolrog(Area area, Orientation orientation, DiscreteCoordinates position, int MAX_LIFE) {
         super(area, orientation, position, MAX_LIFE);
 
@@ -51,8 +54,6 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
 
         final Vector anchor = new Vector(0.0f, 0);
         final Orientation[] orders = {DOWN , RIGHT , UP, LEFT};
-
-        timer = 30;
 
         currentAnimation = new OrientedAnimation("icoop/darkLord", ANIMATION_DURATION/2, this , anchor , orders , 3, 2, 2, 32, 32, true);
         animationAttack = new OrientedAnimation("icoop/darkLord.spell", ANIMATION_DURATION/2, this , anchor , orders , 3, 2, 2, 32, 32, true);
@@ -64,9 +65,13 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
         position4 = position2.jump(RIGHT.toVector());
     }
 
+    /**
+     * Updates the state of the Kcolrog, including animations and interactions.
+     *
+     * @param deltaTim (float) Time elapsed since the last update
+     */
     @Override
     public void update(float deltaTim){
-        timer -= deltaTim;
         nextFireTime1 -= deltaTim;
         nextFireTime2 -= deltaTim;
 
@@ -171,12 +176,12 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
 
     @Override
     public boolean isOn() {
-        return false;
+        return !getHealth().isOn();
     }
 
     @Override
     public boolean isOff() {
-        return false;
+        return !isOn();
     }
 
 
@@ -186,11 +191,9 @@ public class Kcolrog extends Foe implements ICoopInteractionVisitor, Interactor,
          * Changes the BombFoe's state to ATTACK if it's not in PROTECT state upon interacting with a player.
          *
          * @param player the player interacting with the BombFoe
-         * @param isCellInteraction (boolean) Whether the interaction is based on cell coordinates
          */
         @Override
         public void interactWith(ICoopPlayer player, boolean isCellInteraction) {
-            playerICoop = player;
             inFieldOfView = true;
         }
     }

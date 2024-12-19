@@ -52,7 +52,7 @@ public final class Spawn extends ICoopArea {
 
         otherCell3 = List.of();
         DiscreteCoordinates [] coords3 = {new DiscreteCoordinates(9,5), new DiscreteCoordinates(10,5)};
-        registerActor(new DoorDialog(this, Orientation.DOWN, new DiscreteCoordinates(6,11), "SanctumEntrance", Logic.TRUE, coords3, otherCell3, Logic.TRUE));
+        registerActor(new DoorDialog(this, Orientation.DOWN, new DiscreteCoordinates(6,11), "SanctumEntrance", Logic.TRUE, coords3, otherCell3, logic));
 
         registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(4,4), "Snow_christmass_tree3"));
         registerActor(new Buisson(this, Orientation.DOWN, new DiscreteCoordinates(5,4), "Snow_christmass_tree3"));

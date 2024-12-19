@@ -1,13 +1,13 @@
 package ch.epfl.cs107.icoop.actor;
 
 import ch.epfl.cs107.icoop.KeyBindings;
+import ch.epfl.cs107.icoop.area.maps.SanctumEntrance;
 import ch.epfl.cs107.icoop.handler.*;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
@@ -73,11 +73,10 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
     final Orientation[] ordersSword = {DOWN , UP, RIGHT , LEFT};
     private int timerDialog = -1;
     private boolean verifDialogueFinale = false;
-    private final CoinsDisplay coinsDisplay = new CoinsDisplay(300);
-    private final WoodDisplay woodDisplay = new WoodDisplay(300);
+    private final CoinsDisplay coinsDisplay = new CoinsDisplay(100);
+    private final WoodDisplay woodDisplay = new WoodDisplay(0);
     private boolean pnjInteraction = false;
     private boolean archer = false;
-    private Kcolrog kcolrogICoop;
 
     private enum StatePlayer {
         IDLE,
@@ -636,12 +635,21 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
         public void interactWith(DoorDialog doorDialog, boolean isCellInteraction) {
 
             if(timerDialog <= 0){
-                dialog.publish(doorDialog.getDialogue());
-                timerDialog = 60;
-                if(doorDialog.getLogicDialog() != null &&doorDialog.getLogicDialog().isOn()){
+                if(doorDialog.getOwnerArea() instanceof SanctumEntrance){
+                    dialog.publish(doorDialog.getDialogueSanctum());
+                    timerDialog = 60;
                     passedDoor = doorDialog;
                     inDoor = true;
                     verifDialogueFinale = true;
+                }
+                else{
+                    dialog.publish(doorDialog.getDialogue());
+                    timerDialog = 60;
+                    if(doorDialog.getLogicDialog() != null &&doorDialog.getLogicDialog().isOn()){
+                        passedDoor = doorDialog;
+                        inDoor = true;
+                        verifDialogueFinale = true;
+                    }
                 }
             }
         }
@@ -685,7 +693,6 @@ public class ICoopPlayer extends MovableAreaEntity implements ICoopInteractionVi
 
         @Override
         public void interactWith(Kcolrog kcolrog, boolean isCellInteraction) {
-            kcolrogICoop = kcolrog;
             kcolrog.getHealth().decrease(1);
         }
     }
