@@ -1,6 +1,6 @@
 # ICoop
 
-2D cooperative dungeon adventure built in Java (PlayEngine – EPFL), inspired by the classic Fire Boy and Water Girl. Developed as part of the CS-107 Introduction to Programming course.
+2D cooperative dungeon adventure built in Java, inspired by the classic Fire Boy and Water Girl. Developed as part of the CS-107 Introduction to Programming course.
 
 Two players explore a mysterious dungeon simultaneously, fight enemies, collect items, interact with NPCs, and take down the final boss — Kcolrog.
 
