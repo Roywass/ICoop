@@ -41,11 +41,3 @@ Two players explore a mysterious dungeon simultaneously, fight enemies, collect 
 ## Stack
 
 Java — PlayEngine (EPFL) — Maven
-
-## Run
-
-```bash
-git clone https://github.com/Roywass/ICoop.git
-cd ICoop
-mvn clean compile
-```
