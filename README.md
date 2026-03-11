@@ -45,6 +45,7 @@ Java — PlayEngine (EPFL) — Maven
 ## Run
 
 ```bash
-git clone https://github.com/your-username/ICoop.git
+git clone https://github.com/Roywass/ICoop.git
 cd ICoop
+mvn clean compile
 ```
